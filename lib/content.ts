@@ -19,17 +19,6 @@ export type Service = {
   body: string;
 };
 
-export type CaseStudy = {
-  slug: string;
-  client: string;
-  sector: string;
-  status: string; // e.g. "In progress", "Live"
-  objective: string;
-  did: string[];
-  results: { value: string; label: string }[]; // empty = "coming soon"
-  platforms: string[];
-};
-
 type Dict = {
   dir: "ltr" | "rtl";
   nav: { about: string; services: string; work: string; process: string; contact: string; cta: string; switchLang: string };
@@ -64,10 +53,14 @@ type Dict = {
     did: string;
     results: string;
     resultsSoon: string;
-    cases: CaseStudy[];
     slotTitle: string;
     slotBody: string;
+    allTitle: string;
+    allAccent: string;
+    view: string;
   };
+  reels: { tag: string; title: string; titleAccent: string; intro: string; views: string; prev: string; next: string };
+  clients: { label: string };
   process: {
     tag: string;
     title: string;
@@ -151,21 +144,22 @@ export const dict: Record<Lang, Dict> = {
       did: "What we do",
       results: "Results",
       resultsSoon: "Results coming soon",
-      cases: [
-        {
-          slug: "one-rose-clinic",
-          client: "One Rose Clinic",
-          sector: "Healthcare & Beauty",
-          status: "In progress",
-          objective: "Build the clinic's social presence from day one and turn followers into booked appointments.",
-          did: ["Account management on 3 platforms", "10 reels a month", "Unlimited design", "Photography & UGC", "Paid ads", "Daily moderation"],
-          results: [],
-          platforms: ["Instagram", "Facebook", "TikTok"],
-        },
-      ],
       slotTitle: "Your brand here",
       slotBody: "We're taking on a few new partners this season.",
+      allTitle: "Every project,",
+      allAccent: "one standard.",
+      view: "View project",
     },
+    reels: {
+      tag: "Reels",
+      title: "Made to",
+      titleAccent: "stop the scroll.",
+      intro: "Idea, script, shoot and edit, all in-house.",
+      views: "views",
+      prev: "Previous",
+      next: "Next",
+    },
+    clients: { label: "Brands that trusted the restart" },
     process: {
       tag: "Process",
       title: "How we",
@@ -253,21 +247,22 @@ export const dict: Record<Lang, Dict> = {
       did: "بنعمل إيه",
       results: "النتايج",
       resultsSoon: "النتايج قريب",
-      cases: [
-        {
-          slug: "one-rose-clinic",
-          client: "One Rose Clinic",
-          sector: "رعاية صحية وتجميل",
-          status: "شغالين عليه",
-          objective: "بناء حضور العيادة على السوشيال ميديا من أول يوم، وتحويل المتابعين لحجوزات.",
-          did: ["إدارة ٣ منصات", "١٠ ريلز في الشهر", "تصميمات غير محدودة", "تصوير وUGC", "إعلانات ممولة", "موديريشن يومي"],
-          results: [],
-          platforms: ["Instagram", "Facebook", "TikTok"],
-        },
-      ],
       slotTitle: "البراند بتاعك هنا",
       slotBody: "بنستقبل عدد محدود من الشركاء الجداد الموسم ده.",
+      allTitle: "كل مشروع،",
+      allAccent: "بنفس المستوى.",
+      view: "شوف المشروع",
     },
+    reels: {
+      tag: "ريلز",
+      title: "معمولة عشان",
+      titleAccent: "توقّف السكرول.",
+      intro: "فكرة وسكريبت وتصوير ومونتاج، كله جوه التيم.",
+      views: "مشاهدة",
+      prev: "السابق",
+      next: "التالي",
+    },
+    clients: { label: "براندات وثقت في الـ Restart" },
     process: {
       tag: "بنشتغل إزاي",
       title: "إزاي بنعمل",

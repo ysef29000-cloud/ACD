@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { contact, dict, type CaseStudy, type Lang } from "@/lib/content";
+import { contact, dict, type Lang } from "@/lib/content";
+import { bySlug, categories, clients, projects, reels, sampleStatus, type Project } from "@/lib/projects";
+import Art from "./Art";
 import { ArrowIcon, RestartIcon } from "./Icons";
 import Motion from "./Motion";
 
@@ -83,32 +85,87 @@ function SectionHead({ num, word, tag, title, accent }: { num: string; word: str
   );
 }
 
-function Phone({ c }: { c: CaseStudy }) {
-  const tiles = Array.from({ length: 12 });
+function Phone({ p, lang }: { p: Project; lang: Lang }) {
+  const feed = projects.filter((x) => x.slug !== p.slug).slice(0, 6);
+  const tiles = [p, ...feed, p, ...feed.slice(0, 5)]; // 12 tiles
   return (
     <div className="phone" aria-hidden="true">
       <div className="phone__screen">
         <div className="phone__island" />
         <div className="ig">
           <div className="ig__head">
-            <div className="ig__avatar">{c.client.slice(0, 1)}</div>
+            <div className="ig__avatar">{p.name.slice(0, 1)}</div>
             <div className="ig__stats">
               <b>—</b><small>posts</small>
               <b>—</b><small>followers</small>
               <b>—</b><small>following</small>
             </div>
           </div>
-          <div className="ig__name">{c.client}</div>
+          <div className="ig__name">{p.name}</div>
+          <div className="ig__bio">{p.sector[lang]}</div>
           <div className="ig__btns"><span /><span /></div>
           <div className="ig__feed">
             <div className="ig__grid">
-              {[...tiles, ...tiles].map((_, i) => (
-                <span key={i} className={`ig__tile ig__tile--${i % 4}`} style={v({ "--i": i % 12 })} />
+              {[...tiles, ...tiles].map((x, i) => (
+                <Art
+                  key={i}
+                  name={i % 12 === 0 || i % 12 === 7 ? p.name : x.name}
+                  media={{ kind: i % 3 === 1 ? "reel" : "post", ratio: "4/5" }}
+                  tone={(i + p.tone) % 4}
+                  className="art--mini"
+                />
               ))}
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function BrandBoard({ p }: { p: Project }) {
+  const pal = p.featured?.palette ?? ["#BF000A", "#FDECEC", "#241F21", "#FFFFFF"];
+  return (
+    <div className="board" aria-hidden="true">
+      <div className="board__logo" lang="en" dir="ltr">
+        <span className="board__mark">{p.name.slice(0, 1)}</span>
+        <span className="board__word">{p.name.split(" ")[0].toLowerCase()}</span>
+      </div>
+      <div className="board__pal">
+        {pal.map((c) => (
+          <span key={c} style={{ background: c }}><i dir="ltr">{c}</i></span>
+        ))}
+      </div>
+      <Art name={p.name} media={{ kind: "post", ratio: "4/5" }} tone={0} className="board__a" />
+      <Art name={p.name} media={{ kind: "brand", ratio: "4/5" }} tone={1} className="board__b" />
+      <div className="board__card" lang="en" dir="ltr">
+        <b>{p.name}</b>
+        <small>hello@{p.slug.split("-")[0]}.com</small>
+      </div>
+    </div>
+  );
+}
+
+function AdStack({ p }: { p: Project }) {
+  const kinds: ("ad" | "reel" | "post")[] = ["post", "reel", "ad"];
+  return (
+    <div className="adstack" aria-hidden="true">
+      {kinds.map((k, i) => (
+        <div key={k} className={`adcard adcard--${i}`}>
+          <div className="adcard__head" lang="en" dir="ltr">
+            <span className="adcard__av">{p.name.slice(0, 1)}</span>
+            <div>
+              <b>{p.name}</b>
+              <small>Sponsored</small>
+            </div>
+          </div>
+          <Art name={p.name} media={{ kind: k, ratio: "4/5" }} tone={(p.tone + i) % 4} />
+          <div className="adcard__cta" lang="en" dir="ltr">
+            <span>{p.name.toLowerCase().replace(/ /g, "")}.com</span>
+            <b>Learn more</b>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -123,6 +180,7 @@ export default function Site({ lang }: { lang: Lang }) {
     ["#about", t.nav.about],
     ["#services", t.nav.services],
     ["#work", t.nav.work],
+    ["#reels", t.reels.tag],
     ["#process", t.nav.process],
     ["#contact", t.nav.contact],
   ];
@@ -131,6 +189,7 @@ export default function Site({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="progress" aria-hidden="true" />
+      <canvas className="dots" aria-hidden="true" />
 
       <header className="nav">
         <div className="nav__inner container">
@@ -161,6 +220,7 @@ export default function Site({ lang }: { lang: Lang }) {
       <main>
         {/* HERO: giant word with the 3D shape sitting on top of it */}
         <section className="hero" id="top">
+          <div className="hero__glow" aria-hidden="true"><span /><span /><span /></div>
           <div className="container hero__inner">
             <span className="pill hero__kicker">
               <span className="pill__dot" /> {t.hero.kicker} · {contact.city[lang]}
@@ -177,7 +237,7 @@ export default function Site({ lang }: { lang: Lang }) {
               </div>
 
               <div className="hero__visual">
-                <div className="ribbon" aria-hidden="true"><canvas /></div>
+                <div className="shape" aria-hidden="true"><canvas /></div>
                 <div className="hero__tags" aria-hidden="true">
                   {t.hero.tags.map((tag, i) => (
                     <span key={tag} className={`htag htag--s${i} htag--v${i % 3}`} style={v({ "--i": i })}>
@@ -221,6 +281,24 @@ export default function Site({ lang }: { lang: Lang }) {
 
         <Marquee items={t.marquee} />
 
+        <section className="clients" aria-label={t.clients.label}>
+          <p className="clients__label">{t.clients.label}</p>
+          <div className="clients__strip">
+            <div className="clients__track">
+              {[...clients, ...clients].map((c, i) => (
+                <span key={i} className={`client client--s${c.style}`} lang="en" dir="ltr">
+                  {c.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.logo} alt={c.name} />
+                  ) : (
+                    c.name
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* 01 ABOUT */}
         <section className="section" id="about">
           <div className="container">
@@ -253,6 +331,20 @@ export default function Site({ lang }: { lang: Lang }) {
                   </div>
                   <h3>{s.title}</h3>
                   <p>{s.body}</p>
+                  <div className="service__thumbs" aria-hidden="true">
+                    {[0, 1, 2].map((k) => {
+                      const pr = projects[(i * 3 + k) % projects.length];
+                      return (
+                        <Art
+                          key={k}
+                          name={pr.name}
+                          media={{ kind: (["post", "reel", "ad", "brand", "photo"] as const)[(i + k) % 5], ratio: "1/1" }}
+                          tone={(i + k) % 4}
+                          className="art--mini"
+                        />
+                      );
+                    })}
+                  </div>
                   <span className="service__arrow"><ArrowIcon /></span>
                 </article>
               ))}
@@ -268,51 +360,96 @@ export default function Site({ lang }: { lang: Lang }) {
             <SectionHead num="03" word="WORK" tag={t.work.tag} title={t.work.title} accent={t.work.titleAccent} />
             <p className="section__intro" data-reveal>{t.work.intro}</p>
 
-            {t.work.cases.map((c, i) => (
-              <article key={c.slug} className={`case ${i % 2 ? "case--flip" : ""}`}>
-                <div className="case__copy" data-reveal>
-                  <div className="case__status">
-                    <span className="pill__dot" /> {c.status}
-                  </div>
-                  <h3 className="case__title" lang="en" dir="ltr">
-                    <Letters text={c.client} />
-                  </h3>
-                  <p className="case__sector">({c.sector})</p>
+            {projects.filter((p) => p.featured).map((p, i) => {
+              const f = p.featured!;
+              return (
+                <article key={p.slug} className={`case ${i % 2 ? "case--flip" : ""}`}>
+                  <div className="case__copy" data-reveal>
+                    <div className="case__status">
+                      <span className="pill__dot" /> {(p.sample ? sampleStatus : p.status ?? sampleStatus)[lang]}
+                      <span className="case__year" dir="ltr">· {p.year}</span>
+                    </div>
+                    <h3 className="case__title" lang="en" dir="ltr">
+                      <Letters text={p.name} />
+                    </h3>
+                    <p className="case__sector">({p.sector[lang]})</p>
 
-                  <div className="case__block">
-                    <span className="pill pill--red">{t.work.objective}</span>
-                    <p>{c.objective}</p>
+                    <div className="case__block">
+                      <span className="pill pill--red">{t.work.objective}</span>
+                      <p>{f.objective[lang]}</p>
+                    </div>
+                    <div className="case__block">
+                      <span className="pill pill--red">{t.work.did}</span>
+                      <ul className="chips">
+                        {f.did.map((d, k) => <li key={d.en} style={v({ "--d": k })}>{d[lang]}</li>)}
+                      </ul>
+                    </div>
+                    <div className="case__block">
+                      <span className="pill pill--red">{t.work.results}</span>
+                      {f.results.length ? (
+                        <div className="case__results">
+                          {f.results.map((r) => (
+                            <div key={r.label.en}>
+                              <b dir="ltr">{r.value}</b>
+                              <span>{r.label[lang]}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="muted">{t.work.resultsSoon}</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="case__block">
-                    <span className="pill pill--red">{t.work.did}</span>
-                    <ul className="chips">
-                      {c.did.map((d, k) => <li key={d} style={v({ "--d": k })}>{d}</li>)}
-                    </ul>
+
+                  <div className="case__visual" data-reveal>
+                    <div className={`case__stage case__stage--${f.visual}`}>
+                      {f.visual === "phone" && <Phone p={p} lang={lang} />}
+                      {f.visual === "brand" && <BrandBoard p={p} />}
+                      {f.visual === "ads" && <AdStack p={p} />}
+                      {f.platforms.map((pl, k) => (
+                        <span key={pl} className={`tag tag--float tag--p${k}`}>{pl}</span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="case__block">
-                    <span className="pill pill--red">{t.work.results}</span>
-                    {c.results.length ? (
-                      <div className="case__results">
-                        {c.results.map((r) => (
-                          <div key={r.label}><b dir="ltr">{r.value}</b><span>{r.label}</span></div>
-                        ))}
+                </article>
+              );
+            })}
+
+            {/* all projects */}
+            <div className="allwork">
+              <div className="allwork__head" data-reveal>
+                <h3 className="h3">
+                  <Words text={t.work.allTitle} /> <em><Words text={t.work.allAccent} from={2} /></em>
+                </h3>
+                <div className="filters" role="toolbar">
+                  {categories.map((c, i) => (
+                    <button key={c.key} className={`filter ${i === 0 ? "is-active" : ""}`} data-filter={c.key} type="button">
+                      {c.label[lang]}
+                      <sup dir="ltr">{c.key === "all" ? projects.length : projects.filter((p) => p.category === c.key).length}</sup>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid">
+                {projects.map((p, i) => (
+                  <article key={p.slug} className="pcard" data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
+                    <div className="pcard__media">
+                      <Art name={p.name} media={p.cover} tone={p.tone} />
+                      <span className="pcard__view">
+                        {t.work.view} <ArrowIcon />
+                      </span>
+                    </div>
+                    <div className="pcard__meta">
+                      <div>
+                        <h4 lang="en" dir="ltr">{p.name}</h4>
+                        <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
                       </div>
-                    ) : (
-                      <p className="muted">{t.work.resultsSoon}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="case__visual" data-reveal>
-                  <div className="case__stage">
-                    <Phone c={c} />
-                    {c.platforms.map((p, k) => (
-                      <span key={p} className={`tag tag--float tag--p${k}`}>{p}</span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
+                      <span className="pcard__cat">{categories.find((c) => c.key === p.category)!.label[lang]}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
 
             <a href="#contact" className="slot" data-reveal>
               <span className="slot__plus" aria-hidden="true">+</span>
@@ -325,10 +462,42 @@ export default function Site({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        {/* 04 PROCESS */}
-        <section className="section section--tint" id="process">
+        {/* 04 REELS */}
+        <section className="section section--tint" id="reels">
           <div className="container">
-            <SectionHead num="04" word="PROCESS" tag={t.process.tag} title={t.process.title} accent={t.process.titleAccent} />
+            <div className="reels__head">
+              <SectionHead num="04" word="REELS" tag={t.reels.tag} title={t.reels.title} accent={t.reels.titleAccent} />
+              <div className="reels__nav">
+                <button type="button" className="rbtn" data-reels="prev" aria-label={t.reels.prev}><ArrowIcon className="flip" /></button>
+                <button type="button" className="rbtn" data-reels="next" aria-label={t.reels.next}><ArrowIcon /></button>
+              </div>
+            </div>
+            <p className="section__intro" data-reveal>{t.reels.intro}</p>
+          </div>
+          <div className="reels" data-reveal>
+            {reels.map((r, i) => {
+              const p = bySlug(r.project);
+              return (
+                <article key={i} className="reel" style={v({ "--d": i })}>
+                  <Art
+                    name={p.name}
+                    media={{ kind: "reel", ratio: "9/16", image: r.image, video: r.video, views: r.views }}
+                    tone={(p.tone + i) % 4}
+                  />
+                  <div className="reel__meta">
+                    <b>{r.title[lang]}</b>
+                    <span lang="en" dir="ltr">{p.name}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 04 PROCESS */}
+        <section className="section" id="process">
+          <div className="container">
+            <SectionHead num="05" word="PROCESS" tag={t.process.tag} title={t.process.title} accent={t.process.titleAccent} />
             <div className="keys">
               {t.process.steps.map((s, i) => (
                 <article

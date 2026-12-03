@@ -1,7 +1,7 @@
 // All interactive behaviour and motion for the site, written as plain DOM
 // code so the same file powers the Next.js site and the single-file preview.
 
-import { initRibbon } from "./ribbon";
+import { initShape } from "./shape";
 
 export function initSite(doc: Document = document): () => void {
   const win = doc.defaultView!;
@@ -146,7 +146,7 @@ export function initSite(doc: Document = document): () => void {
       cursor.setAttribute("aria-hidden", "true");
       doc.body.appendChild(cursor);
       cleanups.push(() => cursor?.remove());
-      const hot = "a, button, input, textarea, .service, .keystep, .slot";
+      const hot = "a, button, input, textarea, .service, .keystep, .slot, .pcard, .reel";
       doc.addEventListener("pointerover", (e) => {
         const t = e.target as Element;
         cursor?.classList.toggle("cursor--hot", !!t.closest?.(hot));
@@ -176,7 +176,116 @@ export function initSite(doc: Document = document): () => void {
   }
 
   /* ---------- WebGL shapes ---------- */
-  doc.querySelectorAll<HTMLElement>(".ribbon").forEach((w) => cleanups.push(initRibbon(w, mouse, reduced)));
+  doc.querySelectorAll<HTMLElement>(".shape").forEach((w) => cleanups.push(initShape(w, mouse, reduced)));
+
+  /* ---------- background: dot field that lights up around the pointer ---------- */
+  doc.querySelectorAll<HTMLCanvasElement>("canvas.dots").forEach((cv) => {
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    const gap = fine ? 26 : 22;
+    const resize = () => {
+      dpr = Math.min(win.devicePixelRatio || 1, 2);
+      W = win.innerWidth;
+      H = win.innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      cv.style.width = W + "px";
+      cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const R = 170;
+    const draw = (time: number) => {
+      if (!cv.getClientRects().length) return;
+      ctx.clearRect(0, 0, W, H);
+      const off = (win.scrollY * 0.15) % gap;
+      const mx = cur.x;
+      const my = cur.y;
+      for (let y = -off; y < H + gap; y += gap) {
+        for (let x = gap / 2; x < W; x += gap) {
+          const dx = x - mx;
+          const dy = y - my;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const k = Math.max(0, 1 - dist / R);
+          // a slow diagonal wave keeps the field alive without a mouse
+          const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + y * 0.008 - time * 0.0011);
+          const r = 0.9 + wave * 0.35 + k * 2.2;
+          const push = k * 7;
+          const px = x + (dist ? (dx / dist) * push : 0);
+          const py = y + (dist ? (dy / dist) * push : 0);
+          if (k > 0.02) ctx.fillStyle = `rgba(191, 0, 10, ${0.18 + k * 0.62})`;
+          else ctx.fillStyle = `rgba(36, 31, 33, ${0.07 + wave * 0.06})`;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+    };
+    resize();
+    on("resize", resize);
+    if (reduced) return draw(0);
+    let raf = 0;
+    const loop = (time: number) => {
+      draw(time);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+  });
+
+  /* ---------- project filters ---------- */
+  doc.querySelectorAll<HTMLElement>(".allwork").forEach((box) => {
+    const buttons = Array.from(box.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const cards = Array.from(box.querySelectorAll<HTMLElement>("[data-cat]"));
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        const f = b.dataset.filter;
+        buttons.forEach((x) => x.classList.toggle("is-active", x === b));
+        cards.forEach((c, i) => {
+          const show = f === "all" || c.dataset.cat === f;
+          c.classList.toggle("is-hidden", !show);
+          if (show) {
+            c.classList.remove("is-in");
+            c.style.setProperty("--d", String(i % 3));
+            requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("is-in")));
+          }
+        });
+      })
+    );
+  });
+
+  /* ---------- reels: arrow buttons + drag to scroll ---------- */
+  doc.querySelectorAll<HTMLElement>("#reels, [id^='reels']").forEach((sec) => {
+    const strip = sec.querySelector<HTMLElement>(".reels");
+    if (!strip) return;
+    const step = () => (strip.querySelector<HTMLElement>(".reel")?.offsetWidth ?? 280) + 20;
+    const rtl = () => getComputedStyle(strip).direction === "rtl";
+    sec.querySelectorAll<HTMLButtonElement>("[data-reels]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const dir = b.dataset.reels === "next" ? 1 : -1;
+        strip.scrollBy({ left: dir * step() * (rtl() ? -1 : 1), behavior: reduced ? "auto" : "smooth" });
+      })
+    );
+    let down = false;
+    let sx = 0;
+    let sl = 0;
+    strip.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") return;
+      down = true;
+      sx = e.clientX;
+      sl = strip.scrollLeft;
+      strip.classList.add("is-drag");
+    });
+    win.addEventListener("pointermove", (e) => {
+      if (down) strip.scrollLeft = sl - (e.clientX - sx);
+    });
+    win.addEventListener("pointerup", () => {
+      down = false;
+      strip.classList.remove("is-drag");
+    });
+  });
 
   /* ---------- process keys press themselves in order ---------- */
   doc.querySelectorAll<HTMLElement>(".keys").forEach((keys) => {
