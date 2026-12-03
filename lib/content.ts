@@ -35,11 +35,13 @@ type Dict = {
   nav: { about: string; services: string; work: string; process: string; contact: string; cta: string; switchLang: string };
   hero: {
     kicker: string;
-    line1: string;
-    line2Before: string;
-    line2Word: string;
-    line2After: string;
+    word: string;
+    titleDim: string;
+    titleBefore: string;
+    titleAccent: string;
+    titleAfter: string;
     sub: string;
+    tags: string[];
     primary: string;
     secondary: string;
     scroll: string;
@@ -101,11 +103,13 @@ export const dict: Record<Lang, Dict> = {
     },
     hero: {
       kicker: "Creative marketing agency",
-      line1: "We don't fix your marketing.",
-      line2Before: "We ",
-      line2Word: "restart",
-      line2After: " it.",
+      word: "RESTART",
+      titleDim: "We don't fix your marketing.",
+      titleBefore: "We ",
+      titleAccent: "restart",
+      titleAfter: " it.",
       sub: "Strategy, content, production and ads under one roof. One team that takes your brand from idea to results.",
+      tags: ["Reels", "Paid Ads", "Branding", "Content", "Strategy", "UGC", "Photography", "Moderation", "Reports", "Copywriting", "TikTok", "Instagram"],
       primary: "Start a project",
       secondary: "See our work",
       scroll: "Scroll",
@@ -201,11 +205,13 @@ export const dict: Record<Lang, Dict> = {
     },
     hero: {
       kicker: "وكالة تسويق إبداعي",
-      line1: "إحنا مش بنصلّح التسويق بتاعك.",
-      line2Before: "إحنا بنعمله ",
-      line2Word: "Restart",
-      line2After: ".",
+      word: "RESTART",
+      titleDim: "إحنا مش بنصلّح التسويق بتاعك.",
+      titleBefore: "إحنا بنعمله ",
+      titleAccent: "Restart",
+      titleAfter: ".",
       sub: "استراتيجية ومحتوى وإنتاج وإعلانات تحت سقف واحد. تيم واحد بياخد البراند بتاعك من الفكرة للنتيجة.",
+      tags: ["ريلز", "إعلانات", "براندينج", "محتوى", "استراتيجية", "UGC", "تصوير", "موديريشن", "تقارير", "كوبي رايتنج", "تيك توك", "إنستجرام"],
       primary: "ابدأ مشروعك",
       secondary: "شوف شغلنا",
       scroll: "انزل",

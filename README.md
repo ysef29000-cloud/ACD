@@ -19,7 +19,8 @@ Deploys on Vercel as a standard Next.js app.
 |---|---|
 | All text (EN + AR), services, case studies, contact info | `lib/content.ts` |
 | Page sections | `components/Site.tsx` |
-| Hero 3D red shape (WebGL) | `components/RibbonVisual.tsx` |
+| Hero 3D red shape (WebGL) | `lib/ribbon.ts` |
+| All motion and interaction (scroll, cursor, marquee speed, keys, counters, form) | `lib/motion.ts` |
 | Colors, fonts, all styles | `app/globals.css` (tokens at the top) |
 | Logos | `public/brand/` |
 | SEO titles / descriptions | `lib/meta.ts` |

@@ -11,7 +11,7 @@ export default function EnLayout({ children }: { children: React.ReactNode }) {
     <html lang="en" dir="ltr">
       <body>
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-reveal],[data-reveal] .w,[data-reveal] .l,[data-reveal] .chips li{opacity:1!important;transform:none!important}"}</style>
         </noscript>
         {children}
       </body>
