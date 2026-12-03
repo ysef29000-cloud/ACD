@@ -126,7 +126,7 @@ export function initSite(doc: Document = document): () => void {
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const heroes = Array.from(doc.querySelectorAll<HTMLElement>(".hero"));
   let cursor: HTMLElement | null = null;
-  const cur = { x: -100, y: -100, tx: -100, ty: -100 };
+  const cur = { x: -1000, y: -1000, tx: -1000, ty: -1000 };
 
   if (!reduced) {
     on(
