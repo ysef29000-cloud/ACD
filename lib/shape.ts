@@ -1,6 +1,6 @@
-// The hero object: a glossy, candy-red liquid ring (the "restart loop",
+// The hero object: a glossy black liquid ring (the "restart loop",
 // echoing the circular arrow in the ACD logo) with droplets that orbit
-// and melt into it. Ray-marched in one WebGL fragment shader on a
+// and melt into it. One droplet is ACD red, the only colour on it. Ray-marched in one WebGL fragment shader on a
 // transparent background so it can float over the giant word.
 
 const VERT = `
@@ -21,21 +21,23 @@ float smin(float a, float b, float k) {
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-float map(vec3 p) {
+vec3 q0(vec3 p) {
   float t = u_time;
   vec3 q = p;
   q.yz *= rot(1.05 + 0.18 * sin(t * 0.4) - u_mouse.y * 0.35);
   q.xy *= rot(-0.35 + 0.1 * sin(t * 0.27));
   q.xz *= rot(t * 0.32 + u_mouse.x * 0.6);
+  return q;
+}
 
+// distance to the black ring + black droplets (x) and to the red droplet (y)
+vec2 parts(vec3 p) {
+  float t = u_time;
+  vec3 q = q0(p);
   float ang = atan(q.z, q.x);
   float wob = 0.045 * sin(ang * 3.0 + t * 1.6) + 0.03 * sin(ang * 5.0 - t * 1.2);
   vec2 tq = vec2(length(q.xz) - 0.66, q.y);
   float ring = length(tq) - (0.25 + wob);
-
-  float a1 = t * 0.8;
-  vec3 c1 = vec3(cos(a1) * 0.66, 0.34 + 0.08 * sin(t * 1.7), sin(a1) * 0.66);
-  float d1 = length(q - c1) - 0.15;
 
   float a2 = -t * 0.55 + 2.4;
   vec3 c2 = vec3(cos(a2) * 1.02, -0.05 * sin(t), sin(a2) * 1.02);
@@ -45,10 +47,18 @@ float map(vec3 p) {
   vec3 c3 = vec3(cos(a3) * 0.5, -0.32 + 0.06 * sin(t * 2.1), sin(a3) * 0.5);
   float d3 = length(q - c3) - 0.09;
 
-  float d = smin(ring, d1, 0.2);
-  d = smin(d, d2, 0.24);
-  d = smin(d, d3, 0.2);
-  return d;
+  float black = smin(ring, d2, 0.24);
+  black = smin(black, d3, 0.2);
+
+  float a1 = t * 0.8;
+  vec3 c1 = vec3(cos(a1) * 0.66, 0.34 + 0.08 * sin(t * 1.7), sin(a1) * 0.66);
+  float red = length(q - c1) - 0.15;
+  return vec2(black, red);
+}
+
+float map(vec3 p) {
+  vec2 d = parts(p);
+  return smin(d.x, d.y, 0.2);
 }
 
 vec3 normalAt(vec3 p) {
@@ -63,7 +73,7 @@ vec3 env(vec3 r) {
   float top = smoothstep(0.55, 0.95, r.y);
   float strip = smoothstep(0.12, 0.0, abs(r.x + 0.55)) * smoothstep(-0.2, 0.4, r.y);
   float floorB = smoothstep(0.0, -0.8, r.y);
-  return vec3(1.0) * top * 1.1 + vec3(1.0, 0.95, 0.95) * strip * 0.9 + vec3(0.9, 0.25, 0.28) * floorB * 0.35;
+  return vec3(1.0) * top * 1.15 + vec3(1.0) * strip * 0.95 + vec3(0.35) * floorB * 0.35;
 }
 
 void main() {
@@ -87,7 +97,7 @@ void main() {
   if (!hit) {
     // anti-aliased silhouette edge
     float edge = 1.0 - smoothstep(0.0, px, dmin);
-    gl_FragColor = vec4(0.62, 0.0, 0.03, edge * 0.85);
+    gl_FragColor = vec4(0.04, 0.04, 0.05, edge * 0.85);
     return;
   }
 
@@ -103,15 +113,18 @@ void main() {
   float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
   float ao = clamp(map(p + n * 0.12) / 0.12, 0.35, 1.0);
 
-  vec3 deep = vec3(0.32, 0.0, 0.02);
-  vec3 red = vec3(0.80, 0.02, 0.06);
-  vec3 col = mix(deep, red, wrap);
-  col *= 0.55 + 0.6 * diff;
+  vec2 pd = parts(p);
+  float redness = clamp(0.5 + 0.5 * (pd.x - pd.y) / 0.12, 0.0, 1.0);
+
+  // black lacquer with a red droplet melting into it
+  vec3 deep = mix(vec3(0.005, 0.005, 0.007), vec3(0.30, 0.0, 0.02), redness);
+  vec3 base = mix(vec3(0.045, 0.045, 0.05), vec3(0.80, 0.02, 0.06), redness);
+  vec3 col = mix(deep, base, wrap);
+  col *= 0.6 + 0.6 * diff;
   col *= ao;
-  // candy: light passing through the thin edges
-  col += vec3(1.0, 0.18, 0.2) * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 1.6) * 0.18;
-  col += env(reflect(rd, n)) * (0.12 + 0.75 * fres);
-  col += vec3(1.0) * spec * 1.2;
+  col += vec3(1.0, 0.18, 0.2) * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 1.6) * 0.18 * redness;
+  col += env(reflect(rd, n)) * mix(0.22 + 0.9 * fres, 0.12 + 0.75 * fres, redness);
+  col += vec3(1.0) * spec * 1.3;
 
   gl_FragColor = vec4(col, 1.0);
 }

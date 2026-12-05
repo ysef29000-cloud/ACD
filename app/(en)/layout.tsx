@@ -8,10 +8,18 @@ export const metadata = metaFor("en");
 
 export default function EnLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('acd-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro')}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         <noscript>
-          <style>{"[data-reveal],[data-reveal] .w,[data-reveal] .l,[data-reveal] .chips li,[data-reveal] .reel{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-reveal],[data-reveal] .w,[data-reveal] .l,[data-reveal] .reel{opacity:1!important;transform:none!important}.intro{display:none!important}"}</style>
         </noscript>
         {children}
       </body>

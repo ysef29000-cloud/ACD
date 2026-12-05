@@ -1,6 +1,6 @@
 # ACD | Alt Ctrl Delete — Website
 
-Agency website. Light theme in ACD brand colors (red `#BF000A`, ink `#241F21`, white).
+Agency website. Black and white, with the ACD red (`#BF000A`) used sparingly as an accent.
 English is primary (`/`), Arabic is secondary (`/ar`, RTL).
 
 ## Run
@@ -19,19 +19,27 @@ Deploys on Vercel as a standard Next.js app.
 |---|---|
 | All text (EN + AR), services, contact info | `lib/content.ts` |
 | Projects, reels, client names | `lib/projects.ts` |
-| Image / video slot with designed placeholder | `components/Art.tsx` |
+| Project artwork placeholder (cards, reels, stories) | `components/Art.tsx` |
+| Photo / video slots (about background, Cairo grid, studio, team) | `components/Slot.tsx` + `lib/images.ts` |
 | Page sections | `components/Site.tsx` |
 | Hero 3D liquid ring (WebGL) | `lib/shape.ts` |
-| All motion and interaction (scroll, cursor, dot background, filters, reels, keys, counters, form) | `lib/motion.ts` |
+| All motion and interaction (intro, pinned sections, circle reveal, keys, services ring, collage, stories viewer, growth chart, dot matrix, brief wizard, cursor) | `lib/motion.ts` |
 | Colors, fonts, all styles | `app/globals.css` (tokens at the top) |
 | Logos | `public/brand/` |
 | SEO titles / descriptions | `lib/meta.ts` |
+
+## Photos
+
+Photo slots read their file from `public/img/<id>.(jpg|webp|png|mp4)` at build time and show a
+placeholder that names the missing file until it exists. Ids, sizes and ready-to-use generation
+prompts are in [`IMAGE-PROMPTS.md`](IMAGE-PROMPTS.md). The team photo must be a real one.
 
 ## Sample content — replace before launch
 
 Every project in `lib/projects.ts` with `sample: true` is a **made-up placeholder**
 (brand name, numbers and visuals) so the layout can be judged. The same goes for
-the reels list and every client name except One Rose Clinic.
+the reels list, every client name except One Rose Clinic, and the "Kahwa House" growth
+chart in Results (it is labelled "Sample data" on the page).
 Replace or delete them before the site goes live.
 
 ## Adding real work

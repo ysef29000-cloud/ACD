@@ -4,10 +4,12 @@ import { Fragment, type CSSProperties } from "react";
 import { contact, dict, type Lang } from "@/lib/content";
 import { bySlug, categories, clients, projects, reels, sampleStatus, type Project } from "@/lib/projects";
 import Art from "./Art";
+import Slot from "./Slot";
 import { ArrowIcon, RestartIcon } from "./Icons";
 import Motion from "./Motion";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /* ---------- text splitting for staggered motion ---------- */
 
@@ -46,127 +48,161 @@ function Letters({ text }: { text: string }) {
   );
 }
 
-/* ---------- building blocks ---------- */
-
-function Marquee({ items, red = false }: { items: string[]; red?: boolean }) {
-  const row = (
-    <div className="marquee__row">
-      {items.map((it, i) => (
-        <span key={i} className="marquee__item">
-          {it}
-          <i className="marquee__star" aria-hidden="true">✦</i>
-        </span>
-      ))}
-    </div>
-  );
+// Thin + bold two-part headline, words revealed one by one.
+function Head({ thin, bold, as: Tag = "h2", className = "h2" }: { thin: string; bold: string; as?: "h2" | "h3"; className?: string }) {
+  const n = thin.split(" ").length;
   return (
-    <div className={`marquee ${red ? "marquee--red" : "marquee--dark"}`} aria-hidden="true">
-      <div className="marquee__track">
-        {row}
-        {row}
-      </div>
-    </div>
+    <Tag className={className} data-reveal>
+      <span className="thin"><Words text={thin} /></span> <b><Words text={bold} from={n} /></b>
+    </Tag>
   );
 }
 
-function SectionHead({ num, word, tag, title, accent }: { num: string; word: string; tag: string; title: string; accent: string }) {
-  const n = title.split(" ").length;
+function Label({ children }: { children: React.ReactNode }) {
   return (
-    <div className="shead">
-      <span className="shead__num" aria-hidden="true">{num}</span>
-      <span className="shead__word" aria-hidden="true">{word}</span>
-      <div className="shead__text" data-reveal>
-        <span className="pill pill--red">{tag}</span>
-        <h2 className="h2">
-          <Words text={title} /> <em><Words text={accent} from={n} /></em>
-        </h2>
-      </div>
-    </div>
+    <span className="label" data-reveal>
+      <i aria-hidden="true">[</i> {children} <i aria-hidden="true">]</i>
+    </span>
   );
 }
 
-function Phone({ p, lang }: { p: Project; lang: Lang }) {
-  const feed = projects.filter((x) => x.slug !== p.slug).slice(0, 6);
-  const tiles = [p, ...feed, p, ...feed.slice(0, 5)]; // 12 tiles
-  return (
-    <div className="phone" aria-hidden="true">
-      <div className="phone__screen">
-        <div className="phone__island" />
-        <div className="ig">
-          <div className="ig__head">
-            <div className="ig__avatar">{p.name.slice(0, 1)}</div>
-            <div className="ig__stats">
-              <b>—</b><small>posts</small>
-              <b>—</b><small>followers</small>
-              <b>—</b><small>following</small>
-            </div>
-          </div>
-          <div className="ig__name">{p.name}</div>
-          <div className="ig__bio">{p.sector[lang]}</div>
-          <div className="ig__btns"><span /><span /></div>
-          <div className="ig__feed">
-            <div className="ig__grid">
-              {[...tiles, ...tiles].map((x, i) => (
-                <Art
-                  key={i}
-                  name={i % 12 === 0 || i % 12 === 7 ? p.name : x.name}
-                  media={{ kind: i % 3 === 1 ? "reel" : "post", ratio: "4/5" }}
-                  tone={(i + p.tone) % 4}
-                  className="art--mini"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ---------- intro: a storm of words, then Ctrl + Alt + Del ---------- */
 
-function BrandBoard({ p }: { p: Project }) {
-  const pal = p.featured?.palette ?? ["#BF000A", "#FDECEC", "#241F21", "#FFFFFF"];
+const INTRO = [
+  { w: "RESTART", x: 6, y: 16, s: 14, r: -7, dx: 2, c: "" },
+  { w: "ALT", x: 64, y: 8, s: 12, r: 6, dx: -2, c: "o" },
+  { w: "CTRL", x: 68, y: 60, s: 13, r: -4, dx: -3, c: "" },
+  { w: "DELETE", x: 2, y: 62, s: 12, r: 5, dx: 3, c: "o" },
+  { w: "ريستارت", x: 40, y: 36, s: 8, r: -9, dx: 2, c: "g" },
+  { w: "ACD", x: 30, y: 70, s: 17, r: 0, dx: -2, c: "" },
+  { w: "ENTER", x: 54, y: 84, s: 8, r: 8, dx: 2, c: "g" },
+  { w: "Alt Ctrl Delete", x: 16, y: 44, s: 5, r: 3, dx: -2, c: "r" },
+  { w: "ابدأ من جديد", x: 64, y: 34, s: 5, r: -5, dx: 3, c: "" },
+  { w: "RESTART", x: 44, y: 2, s: 6, r: 11, dx: -2, c: "g" },
+  { w: "⌫", x: 86, y: 80, s: 9, r: -12, dx: -2, c: "" },
+];
+
+function Intro({ tagline }: { tagline: string }) {
   return (
-    <div className="board" aria-hidden="true">
-      <div className="board__logo" lang="en" dir="ltr">
-        <span className="board__mark">{p.name.slice(0, 1)}</span>
-        <span className="board__word">{p.name.split(" ")[0].toLowerCase()}</span>
-      </div>
-      <div className="board__pal">
-        {pal.map((c) => (
-          <span key={c} style={{ background: c }}><i dir="ltr">{c}</i></span>
+    <div className="intro" aria-hidden="true">
+      <div className="intro__words">
+        {INTRO.map((it, i) => (
+          <span
+            key={i}
+            className={`iw iw--${it.c || "b"}`}
+            style={v({ "--x": it.x, "--y": it.y, "--s": it.s, "--r": it.r, "--dx": it.dx, "--i": i })}
+          >
+            {it.w}
+          </span>
         ))}
       </div>
-      <Art name={p.name} media={{ kind: "post", ratio: "4/5" }} tone={0} className="board__a" />
-      <Art name={p.name} media={{ kind: "brand", ratio: "4/5" }} tone={1} className="board__b" />
-      <div className="board__card" lang="en" dir="ltr">
-        <b>{p.name}</b>
-        <small>hello@{p.slug.split("-")[0]}.com</small>
+      <div className="intro__keys" lang="en" dir="ltr">
+        {["Ctrl", "Alt", "Del"].map((k, i) => (
+          <span key={k} className="ikey" style={v({ "--i": i })}>{k}</span>
+        ))}
+      </div>
+      <div className="intro__end">
+        <Image src="/brand/acd-logo.png" alt="" width={1454} height={905} priority />
+        <p>{tagline}</p>
       </div>
     </div>
   );
 }
 
-function AdStack({ p }: { p: Project }) {
-  const kinds: ("ad" | "reel" | "post")[] = ["post", "reel", "ad"];
+/* ---------- services ring: the restart arrow, built segment by segment ---------- */
+
+function Ring({ count }: { count: number }) {
+  const c = 200;
+  const r = 150;
+  const pt = (deg: number, rad = r) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(c + rad * Math.cos(a)).toFixed(2)},${(c + rad * Math.sin(a)).toFixed(2)}`;
+  };
+  const step = 360 / count;
+  const segs = Array.from({ length: count }, (_, i) => {
+    const a0 = -90 + i * step + 2.5;
+    const a1 = a0 + step - 5 - (i === count - 1 ? 14 : 0);
+    return { d: `M${pt(a0)} A${r} ${r} 0 0 1 ${pt(a1)}`, end: a1 };
+  });
+  const end = segs[count - 1].end;
   return (
-    <div className="adstack" aria-hidden="true">
-      {kinds.map((k, i) => (
-        <div key={k} className={`adcard adcard--${i}`}>
-          <div className="adcard__head" lang="en" dir="ltr">
-            <span className="adcard__av">{p.name.slice(0, 1)}</span>
-            <div>
-              <b>{p.name}</b>
-              <small>Sponsored</small>
-            </div>
-          </div>
-          <Art name={p.name} media={{ kind: k, ratio: "4/5" }} tone={(p.tone + i) % 4} />
-          <div className="adcard__cta" lang="en" dir="ltr">
-            <span>{p.name.toLowerCase().replace(/ /g, "")}.com</span>
-            <b>Learn more</b>
-          </div>
-        </div>
+    <svg className="ring" viewBox="0 0 400 400" aria-hidden="true">
+      <circle className="ring__track" cx={c} cy={c} r={r} />
+      {segs.map((s, i) => (
+        <path key={i} className="ring__seg" data-i={i} d={s.d} />
       ))}
-    </div>
+      <polygon className="ring__head" points={`${pt(end + 12)} ${pt(end, r + 30)} ${pt(end, r - 30)}`} />
+    </svg>
+  );
+}
+
+/* ---------- story card for one project ---------- */
+
+function storySlides(p: Project) {
+  return p.featured ? 4 : 2;
+}
+
+function StoryCard({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
+  const t = dict[lang];
+  const f = p.featured;
+  const n = storySlides(p);
+  const cat = categories.find((c) => c.key === p.category)!.label[lang];
+  return (
+    <article className="scard" data-i={i} data-slides={n} aria-label={p.name}>
+      <div className="scard__bars" aria-hidden="true">
+        {Array.from({ length: n }, (_, k) => (
+          <span key={k}><i /></span>
+        ))}
+      </div>
+      <div className="scard__head">
+        <span className="scard__av" lang="en">{p.name.slice(0, 1)}</span>
+        <div>
+          <b lang="en" dir="ltr">{p.name}</b>
+          <small>{p.sample ? sampleStatus[lang] : p.status?.[lang] ?? p.sector[lang]}</small>
+        </div>
+      </div>
+      <div className="scard__slides">
+        <div className="sslide sslide--art">
+          <Art name={p.name} media={p.cover} tone={p.tone} showRatio={false} />
+        </div>
+        {f ? (
+          <>
+            <div className="sslide sslide--text">
+              <small>{t.work.objective}</small>
+              <p className="sslide__big">{f.objective[lang]}</p>
+            </div>
+            <div className="sslide sslide--text">
+              <small>{t.work.did}</small>
+              <ul className="sslide__chips">
+                {f.did.map((d) => <li key={d.en}>{d[lang]}</li>)}
+              </ul>
+            </div>
+            <div className="sslide sslide--text">
+              <small>{t.work.results}</small>
+              {f.results.length ? (
+                <div className="sslide__nums">
+                  {f.results.map((r) => (
+                    <div key={r.label.en}>
+                      <b dir="ltr">{r.value}</b>
+                      <span>{r.label[lang]}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="sslide__big">{t.work.resultsSoon}</p>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="sslide sslide--text">
+            <small>{t.stories.category}</small>
+            <p className="sslide__big">{cat}</p>
+            <p className="sslide__sub">{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
+          </div>
+        )}
+      </div>
+      <span className="scard__hint">{t.stories.hint}</span>
+    </article>
   );
 }
 
@@ -176,51 +212,68 @@ export default function Site({ lang }: { lang: Lang }) {
   const t = dict[lang];
   const home = lang === "en" ? "/" : "/ar";
   const other = lang === "en" ? "/ar" : "/";
-  const links: [string, string][] = [
-    ["#about", t.nav.about],
-    ["#services", t.nav.services],
-    ["#work", t.nav.work],
-    ["#reels", t.reels.tag],
-    ["#process", t.nav.process],
-    ["#contact", t.nav.contact],
-  ];
   const dimCount = t.hero.titleDim.split(" ").length;
+  const story = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  const lead = bySlug("one-rose-clinic");
+  const b = t.contact.brief;
+  const year = new Date().getFullYear();
 
   return (
     <>
+      <Intro tagline={t.footer.tagline} />
       <div className="progress" aria-hidden="true" />
       <canvas className="dots" aria-hidden="true" />
 
+      {/* ---------- nav ---------- */}
       <header className="nav">
-        <div className="nav__inner container">
+        <div className="nav__inner">
           <Link href={home} className="nav__logo" aria-label="ACD | Alt Ctrl Delete">
-            <Image src="/brand/acd-mark.png" alt="ACD" width={1080} height={625} priority />
+            <Image className="nav__logo--light" src="/brand/acd-mark.png" alt="ACD" width={1080} height={625} priority />
+            <Image className="nav__logo--dark" src="/brand/acd-mark-on-dark.png" alt="" width={1080} height={625} priority />
           </Link>
-          <nav className="nav__links" aria-label="Main">
-            {links.map(([href, label]) => (
-              <a key={href} href={href}>{label}</a>
-            ))}
-          </nav>
-          <div className="nav__actions">
-            <Link href={other} className="nav__lang" hrefLang={lang === "en" ? "ar" : "en"}>
-              {t.nav.switchLang}
-            </Link>
-            <a href="#contact" className="btn btn--red btn--sm nav__cta">
-              <span>{t.nav.cta}</span>
-              <span className="btn__dot"><ArrowIcon /></span>
-            </a>
-            <button className="nav__burger" aria-label="Menu" aria-expanded="false">
-              <span />
-              <span />
+          <div className="nav__right">
+            <a href="#contact" className="nav__cta">{t.nav.cta}</a>
+            <Link href={other} className="nav__lang" hrefLang={lang === "en" ? "ar" : "en"}>{t.nav.switchLang}</Link>
+            <button className="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>
+              <span className="nav__menu-text">{t.nav.menu}</span>
+              <span className="nav__burger" aria-hidden="true"><i /><i /></span>
             </button>
           </div>
         </div>
       </header>
 
+      <div className="menu" id="menu" aria-label={t.nav.menu}>
+        <nav className="menu__links">
+          {t.nav.items.map((it, i) => (
+            <a key={it.id} href={`#${it.id}`} style={v({ "--i": i })}>
+              <small dir="ltr">{pad(i + 1)}</small>
+              <span>{it.label}</span>
+            </a>
+          ))}
+        </nav>
+        <div className="menu__foot">
+          <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener" dir="ltr">{contact.whatsappDisplay}</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noopener">@{contact.instagram}</a>
+        </div>
+      </div>
+
+      <nav className="rail" aria-label={t.nav.menu}>
+        {t.nav.items.map((it) => (
+          <a key={it.id} href={`#${it.id}`} data-rail={it.id}>
+            <span>{it.label}</span>
+          </a>
+        ))}
+      </nav>
+
+      <a className="wa-float" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener">
+        <span>{t.float.whatsapp}</span>
+        <b dir="ltr">+20</b>
+      </a>
+
       <main>
-        {/* HERO: giant word with the 3D shape sitting on top of it */}
-        <section className="hero" id="top">
-          <div className="hero__glow" aria-hidden="true"><span /><span /><span /></div>
+        {/* ---------- HERO ---------- */}
+        <section className="hero" id="top" data-theme="light">
           <div className="container hero__inner">
             <span className="pill hero__kicker">
               <span className="pill__dot" /> {t.hero.kicker} · {contact.city[lang]}
@@ -258,7 +311,7 @@ export default function Site({ lang }: { lang: Lang }) {
               <div className="hero__side">
                 <p className="lead">{t.hero.sub}</p>
                 <div className="hero__ctas">
-                  <a href="#contact" className="btn btn--red">
+                  <a href="#contact" className="btn">
                     <span>{t.hero.primary}</span>
                     <span className="btn__dot"><ArrowIcon /></span>
                   </a>
@@ -274,216 +327,240 @@ export default function Site({ lang }: { lang: Lang }) {
               <a href="#about" className="hero__scroll">
                 <RestartIcon className="spin" /> {t.hero.scroll}
               </a>
-              <span dir="ltr">ACD — ©{new Date().getFullYear()}</span>
+              <span dir="ltr">ACD — ©{year}</span>
             </div>
           </div>
         </section>
 
-        <Marquee items={t.marquee} />
-
-        <section className="clients" aria-label={t.clients.label}>
-          <p className="clients__label">{t.clients.label}</p>
-          <div className="clients__strip">
-            <div className="clients__track">
-              {[...clients, ...clients].map((c, i) => (
-                <span key={i} className={`client client--s${c.style}`} lang="en" dir="ltr">
-                  {c.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.logo} alt={c.name} />
-                  ) : (
-                    c.name
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 01 ABOUT */}
-        <section className="section" id="about">
-          <div className="container">
-            <SectionHead num="01" word="ABOUT" tag={t.about.tag} title={t.about.title} accent={t.about.titleAccent} />
-            <div className="about">
-              <p className="about__body" data-reveal>{t.about.body}</p>
-              <div className="stats">
-                {t.about.stats.map((s, i) => (
-                  <div key={s.label} className="stat" data-reveal style={v({ "--d": i })}>
-                    <b dir="ltr" data-count={Number(s.value)} data-pad={s.value.length}>{s.value}</b>
-                    <span>{s.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 02 SERVICES */}
-        <section className="section section--tint" id="services">
-          <div className="container">
-            <SectionHead num="02" word="SERVICES" tag={t.services.tag} title={t.services.title} accent={t.services.titleAccent} />
-            <p className="section__intro" data-reveal>{t.services.intro}</p>
-            <div className="services">
-              {t.services.items.map((s, i) => (
-                <article key={s.title} className="service" data-reveal style={v({ "--d": i % 4 })}>
-                  <div className="service__top">
-                    <span className="service__label">{s.label}</span>
-                    <span className="service__idx" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                  <div className="service__thumbs" aria-hidden="true">
-                    {[0, 1, 2].map((k) => {
-                      const pr = projects[(i * 3 + k) % projects.length];
-                      return (
-                        <Art
-                          key={k}
-                          name={pr.name}
-                          media={{ kind: (["post", "reel", "ad", "brand", "photo"] as const)[(i + k) % 5], ratio: "1/1" }}
-                          tone={(i + k) % 4}
-                          className="art--mini"
-                        />
-                      );
-                    })}
-                  </div>
-                  <span className="service__arrow"><ArrowIcon /></span>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <Marquee items={t.marquee} red />
-
-        {/* 03 WORK */}
-        <section className="section" id="work">
-          <div className="container">
-            <SectionHead num="03" word="WORK" tag={t.work.tag} title={t.work.title} accent={t.work.titleAccent} />
-            <p className="section__intro" data-reveal>{t.work.intro}</p>
-
-            {projects.filter((p) => p.featured).map((p, i) => {
-              const f = p.featured!;
-              return (
-                <article key={p.slug} className={`case ${i % 2 ? "case--flip" : ""}`}>
-                  <div className="case__copy" data-reveal>
-                    <div className="case__status">
-                      <span className="pill__dot" /> {(p.sample ? sampleStatus : p.status ?? sampleStatus)[lang]}
-                      <span className="case__year" dir="ltr">· {p.year}</span>
-                    </div>
-                    <h3 className="case__title" lang="en" dir="ltr">
-                      <Letters text={p.name} />
-                    </h3>
-                    <p className="case__sector">({p.sector[lang]})</p>
-
-                    <div className="case__block">
-                      <span className="pill pill--red">{t.work.objective}</span>
-                      <p>{f.objective[lang]}</p>
-                    </div>
-                    <div className="case__block">
-                      <span className="pill pill--red">{t.work.did}</span>
-                      <ul className="chips">
-                        {f.did.map((d, k) => <li key={d.en} style={v({ "--d": k })}>{d[lang]}</li>)}
-                      </ul>
-                    </div>
-                    <div className="case__block">
-                      <span className="pill pill--red">{t.work.results}</span>
-                      {f.results.length ? (
-                        <div className="case__results">
-                          {f.results.map((r) => (
-                            <div key={r.label.en}>
-                              <b dir="ltr">{r.value}</b>
-                              <span>{r.label[lang]}</span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="muted">{t.work.resultsSoon}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="case__visual" data-reveal>
-                    <div className={`case__stage case__stage--${f.visual}`}>
-                      {f.visual === "phone" && <Phone p={p} lang={lang} />}
-                      {f.visual === "brand" && <BrandBoard p={p} />}
-                      {f.visual === "ads" && <AdStack p={p} />}
-                      {f.platforms.map((pl, k) => (
-                        <span key={pl} className={`tag tag--float tag--p${k}`}>{pl}</span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-
-            {/* all projects */}
-            <div className="allwork">
-              <div className="allwork__head" data-reveal>
-                <h3 className="h3">
-                  <Words text={t.work.allTitle} /> <em><Words text={t.work.allAccent} from={2} /></em>
-                </h3>
-                <div className="filters" role="toolbar">
-                  {categories.map((c, i) => (
-                    <button key={c.key} className={`filter ${i === 0 ? "is-active" : ""}`} data-filter={c.key} type="button">
-                      {c.label[lang]}
-                      <sup dir="ltr">{c.key === "all" ? projects.length : projects.filter((p) => p.category === c.key).length}</sup>
-                    </button>
-                  ))}
+        {/* ---------- 01 ABOUT: black circle grows out of the hero ---------- */}
+        <section className="about" id="about" data-theme="dark">
+          <div className="about__track" data-pin>
+            <div className="about__pin">
+              <div className="about__circle">
+                <Slot id="about-bg" fill className="about__bg" />
+                <div className="about__shade" />
+                <div className="container about__inner">
+                  <span className="label"><i>[</i> {t.about.label} <i>]</i></span>
+                  <h2 className="about__q">
+                    <span className="thin">{t.about.q}</span> <b>{t.about.qBold}</b>
+                    <br />
+                    <span className="thin">{t.about.line2}</span>
+                  </h2>
+                  <p className="about__body">{t.about.body}</p>
                 </div>
               </div>
-              <div className="grid">
-                {projects.map((p, i) => (
-                  <article key={p.slug} className="pcard" data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
-                    <div className="pcard__media">
-                      <Art name={p.name} media={p.cover} tone={p.tone} />
-                      <span className="pcard__view">
-                        {t.work.view} <ArrowIcon />
-                      </span>
+            </div>
+          </div>
+
+          <div className="container cairo">
+            <div className="cairo__head">
+              <Label>{t.about.cairoLabel}</Label>
+              <Head thin={t.about.cairoTitle} bold={t.about.cairoBold} />
+              <p className="lead" data-reveal>{t.about.cairoBody}</p>
+            </div>
+            <div className="cairo__grid">
+              <Slot id="cairo-1" pixel className="cairo__img cairo__img--1" />
+              <Slot id="cairo-2" pixel className="cairo__img cairo__img--2" />
+              <div className="cairo__item cairo__item--1" data-reveal>
+                <h3>{t.about.cairoItems[0].title}</h3>
+                <p>{t.about.cairoItems[0].body}</p>
+              </div>
+              <Slot id="cairo-3" pixel className="cairo__img cairo__img--3" />
+              <div className="cairo__item cairo__item--2" data-reveal>
+                <h3>{t.about.cairoItems[1].title}</h3>
+                <p>{t.about.cairoItems[1].body}</p>
+              </div>
+              <Slot id="cairo-4" pixel className="cairo__img cairo__img--4" />
+            </div>
+            <Head thin={t.about.closeThin} bold={t.about.closeBold} className="h2 cairo__close" />
+          </div>
+        </section>
+
+        {/* ---------- 02 METHOD: Alt / Ctrl / Delete / Enter ---------- */}
+        <section className="method" id="method" data-theme="dark">
+          <div className="method__track" data-pin data-steps={t.method.steps.length}>
+            <div className="method__pin">
+              <div className="container method__inner">
+                <div className="method__head">
+                  <span className="label"><i>[</i> {t.method.label} <i>]</i></span>
+                  <h2 className="h2"><span className="thin">{t.method.title}</span> <b>{t.method.titleBold}</b></h2>
+                </div>
+                <div className="method__keys" lang="en" dir="ltr">
+                  {t.method.steps.map((s, i) => (
+                    <div key={s.key} className={`mkey ${s.key === "Enter" ? "mkey--enter" : ""}`} data-i={i}>
+                      <span className="mkey__cap">{s.key}</span>
+                      <sup>{pad(i + 1)}</sup>
                     </div>
-                    <div className="pcard__meta">
-                      <div>
-                        <h4 lang="en" dir="ltr">{p.name}</h4>
-                        <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
-                      </div>
-                      <span className="pcard__cat">{categories.find((c) => c.key === p.category)!.label[lang]}</span>
-                    </div>
-                  </article>
+                  ))}
+                </div>
+                <svg className="method__line" aria-hidden="true"><path /><circle r="4" /></svg>
+                <div className="method__panels">
+                  {t.method.steps.map((s, i) => (
+                    <article key={s.key} className="mpanel" data-i={i}>
+                      <h3>{s.title}</h3>
+                      <small>{s.sub}</small>
+                      <b>{s.lead}</b>
+                      <p>{s.body}</p>
+                      <span className="mpanel__note">{s.note}</span>
+                    </article>
+                  ))}
+                </div>
+                <p className="method__finale" lang="en" dir="ltr">
+                  <span>{t.method.finale}</span> <b>{t.method.finaleBold}</b>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 03 SERVICES: list + restart ring ---------- */}
+        <section className="services" id="services" data-theme="light">
+          <div className="services__track" data-pin data-steps={t.services.items.length}>
+            <div className="services__pin">
+              <div className="container services__inner">
+                <div className="services__list">
+                  <span className="label"><i>[</i> {t.services.label} <i>]</i></span>
+                  <h2 className="h2"><span className="thin">{t.services.title}</span> <b>{t.services.titleBold}</b></h2>
+                  <ol className="slist">
+                    {t.services.items.map((s, i) => (
+                      <li key={s.title} className="srow" data-i={i}>
+                        <span className="srow__dash" aria-hidden="true" />
+                        <div className="srow__text">
+                          <h3>{s.title}</h3>
+                          <small>{s.sub}</small>
+                          <p>{s.body}</p>
+                        </div>
+                        <ArrowIcon className="srow__arrow" />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="services__ring" aria-hidden="true">
+                  <Ring count={t.services.items.length} />
+                  <div className="ring__center">
+                    <span className="ring__n" dir="ltr"><b data-ring-n>01</b><small>/{pad(t.services.items.length)}</small></span>
+                    <span className="ring__name" data-ring-name>{t.services.items[0].title}</span>
+                  </div>
+                  <div hidden data-ring-names={JSON.stringify(t.services.items.map((s) => s.title))} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 04 WORK: one idea, every format ---------- */}
+        <section className="work" id="work" data-theme="light">
+          <div className="work__track" data-pin>
+            <div className="work__pin">
+              <div className="container work__head">
+                <span className="label"><i>[</i> {t.work.label} <i>]</i></span>
+                <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b></h2>
+                <p>{t.work.body}</p>
+              </div>
+              <div className="collage" aria-hidden="true">
+                <div className="cp cp--main"><Art name={lead.name} media={{ kind: "reel", ratio: "9/16" }} tone={0} /></div>
+                <div className="cp cp--1"><Art name={lead.name} media={{ kind: "post", ratio: "4/5" }} tone={2} /></div>
+                <div className="cp cp--2"><Art name={lead.name} media={{ kind: "ad", ratio: "1/1" }} tone={1} /></div>
+                <div className="cp cp--3"><Art name={lead.name} media={{ kind: "photo", ratio: "4/5" }} tone={3} /></div>
+                <div className="cp cp--4"><Art name={lead.name} media={{ kind: "brand", ratio: "1/1" }} tone={0} /></div>
+                <div className="cp cp--5 cstat"><b dir="ltr">10</b><span>{t.work.perMonth}</span></div>
+                <div className="cp cp--6 cstat cstat--light"><b dir="ltr">03</b><span>{t.work.platforms}</span></div>
+                <div className="cp cp--7 cstat cstat--red"><b dir="ltr">∞</b><span>{t.work.design}</span></div>
+              </div>
+              <div className="container work__caption">
+                <div>
+                  <b lang="en" dir="ltr">{lead.name}</b>
+                  <span>{lead.sector[lang]} · {lead.status?.[lang]}</span>
+                </div>
+                <a href="#stories" className="link">{t.work.seeStories} <ArrowIcon /></a>
+              </div>
+            </div>
+          </div>
+
+          <div className="container allwork">
+            <div className="allwork__head">
+              <Head thin={t.work.allTitle} bold={t.work.allBold} as="h3" className="h3" />
+              <div className="filters" role="toolbar">
+                {categories.map((c, i) => (
+                  <button key={c.key} className={`filter ${i === 0 ? "is-active" : ""}`} data-filter={c.key} type="button">
+                    {c.label[lang]}
+                    <sup dir="ltr">{c.key === "all" ? projects.length : projects.filter((p) => p.category === c.key).length}</sup>
+                  </button>
                 ))}
               </div>
             </div>
-
-            <a href="#contact" className="slot" data-reveal>
-              <span className="slot__plus" aria-hidden="true">+</span>
+            <div className="grid">
+              {projects.map((p, i) => (
+                <article key={p.slug} className="pcard" data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
+                  <div className="pcard__media">
+                    <Art name={p.name} media={p.cover} tone={p.tone} />
+                    <span className="pcard__view">{t.work.view} <ArrowIcon /></span>
+                  </div>
+                  <div className="pcard__meta">
+                    <div>
+                      <h4 lang="en" dir="ltr">{p.name}</h4>
+                      <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
+                    </div>
+                    <span className="pcard__cat">{categories.find((c) => c.key === p.category)!.label[lang]}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <a href="#contact" className="yourbrand" data-reveal>
+              <span className="yourbrand__plus" aria-hidden="true">+</span>
               <div>
-                <h3>{t.work.slotTitle}</h3>
-                <p>{t.work.slotBody}</p>
+                <h3>{t.work.yourTitle}</h3>
+                <p>{t.work.yourBody}</p>
               </div>
               <span className="btn__dot btn__dot--lg"><ArrowIcon /></span>
             </a>
           </div>
         </section>
 
-        {/* 04 REELS */}
-        <section className="section section--tint" id="reels">
-          <div className="container">
-            <div className="reels__head">
-              <SectionHead num="04" word="REELS" tag={t.reels.tag} title={t.reels.title} accent={t.reels.titleAccent} />
-              <div className="reels__nav">
-                <button type="button" className="rbtn" data-reels="prev" aria-label={t.reels.prev}><ArrowIcon className="flip" /></button>
-                <button type="button" className="rbtn" data-reels="next" aria-label={t.reels.next}><ArrowIcon /></button>
-              </div>
+        {/* ---------- 05 STORIES ---------- */}
+        <section className="stories" id="stories" data-theme="dark">
+          <div className="container stories__top">
+            <div>
+              <Label>{t.stories.label}</Label>
+              <Head thin={t.stories.title} bold={t.stories.titleBold} />
+              <p className="lead" data-reveal>{t.stories.body}</p>
             </div>
-            <p className="section__intro" data-reveal>{t.reels.intro}</p>
+            <div className="stories__img" data-parallax>
+              <Slot id="studio" />
+            </div>
+          </div>
+
+          <div className="container">
+            <div className="sviewer" data-stories>
+              <button type="button" className="rbtn" data-story="prev" aria-label={t.stories.prev}><ArrowIcon className="flip" /></button>
+              <div className="sviewer__stage">
+                {story.map((p, i) => <StoryCard key={p.slug} p={p} i={i} lang={lang} />)}
+              </div>
+              <button type="button" className="rbtn" data-story="next" aria-label={t.stories.next}><ArrowIcon /></button>
+            </div>
+            <div className="bubbles">
+              {story.map((p, i) => (
+                <button key={p.slug} type="button" className="bubble" data-bubble={i}>
+                  <span className="bubble__ring"><span className={`bubble__in bubble__in--t${p.tone}`} lang="en">{p.name.slice(0, 1)}</span></span>
+                  <small lang="en" dir="ltr">{p.name}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="container reels__head" id="reels">
+            <Head thin={t.reels.title} bold={t.reels.titleBold} as="h3" className="h3" />
+            <div className="reels__nav">
+              <button type="button" className="rbtn" data-reels="prev" aria-label={t.reels.prev}><ArrowIcon className="flip" /></button>
+              <button type="button" className="rbtn" data-reels="next" aria-label={t.reels.next}><ArrowIcon /></button>
+            </div>
           </div>
           <div className="reels" data-reveal>
             {reels.map((r, i) => {
               const p = bySlug(r.project);
               return (
                 <article key={i} className="reel" style={v({ "--d": i })}>
-                  <Art
-                    name={p.name}
-                    media={{ kind: "reel", ratio: "9/16", image: r.image, video: r.video, views: r.views }}
-                    tone={(p.tone + i) % 4}
-                  />
+                  <Art name={p.name} media={{ kind: "reel", ratio: "9/16", image: r.image, video: r.video, views: r.views }} tone={(p.tone + i) % 4} />
                   <div className="reel__meta">
                     <b>{r.title[lang]}</b>
                     <span lang="en" dir="ltr">{p.name}</span>
@@ -494,99 +571,224 @@ export default function Site({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        {/* 04 PROCESS */}
-        <section className="section" id="process">
+        {/* ---------- 06 RESULTS ---------- */}
+        <section className="results" id="results" data-theme="light">
           <div className="container">
-            <SectionHead num="05" word="PROCESS" tag={t.process.tag} title={t.process.title} accent={t.process.titleAccent} />
-            <div className="keys">
-              {t.process.steps.map((s, i) => (
-                <article
-                  key={s.key}
-                  className={`keystep ${i === t.process.steps.length - 1 ? "keystep--enter" : ""}`}
-                  data-reveal
-                  style={v({ "--d": i })}
-                >
-                  <div className="keycap" lang="en"><span>{s.key}</span></div>
-                  <span className="keystep__n" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                </article>
+            <div className="results__head">
+              <Label>{t.results.label}</Label>
+              <Head thin={t.results.title} bold={t.results.titleBold} />
+              <p className="lead" data-reveal>{t.results.body}</p>
+            </div>
+
+            <div className="growth" data-scrub data-from="1240" data-to="4370">
+              <div className="growth__meta">
+                <small>{t.results.storyLabel}</small>
+                <h3 lang="en" dir="ltr">Kahwa House</h3>
+                <span className="tag-sample">{t.results.sample}</span>
+                <p>{t.results.metric}</p>
+              </div>
+              <div className="growth__nums" dir="ltr">
+                <div><b>1,240</b><small>{t.results.before}</small></div>
+                <div><b data-growth-n>1,240</b><small>{t.results.after}</small></div>
+              </div>
+              <svg className="growth__chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+                <g className="growth__grid">
+                  {[40, 90, 140, 190].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} />)}
+                </g>
+                <path className="growth__line" d="M0,196 C60,192 90,186 130,178 S210,168 250,156 S320,134 360,122 S430,96 470,80 S550,44 596,28" />
+                <circle className="growth__dot" r="7" cx="0" cy="196" />
+              </svg>
+            </div>
+
+            <div className="stats">
+              {t.results.stats.map((s, i) => (
+                <div key={s.label} className="stat" data-reveal style={v({ "--d": i })}>
+                  <b data-count={s.value} data-pad={s.value.length} dir="ltr">{s.value}</b>
+                  <span>{s.label}</span>
+                </div>
               ))}
+            </div>
+          </div>
+
+          <div className="clients" aria-label={t.results.clients}>
+            <p className="clients__label">{t.results.clients}</p>
+            <div className="clients__strip">
+              <div className="clients__track">
+                {[...clients, ...clients].map((c, i) => (
+                  <span key={i} className={`client client--s${c.style}`} lang="en" dir="ltr">
+                    {c.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.logo} alt={c.name} />
+                    ) : (
+                      c.name
+                    )}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* CONTACT */}
-        <section className="section contact" id="contact">
+        {/* ---------- 07 TEAM ---------- */}
+        <section className="team" id="team" data-theme="dark">
+          <div className="container team__grid">
+            <div>
+              <Label>{t.team.label}</Label>
+              <Head thin={t.team.title} bold={t.team.titleBold} />
+              <p className="lead" data-reveal>{t.team.body}</p>
+              <div className="team__groups">
+                {t.team.groups.map((g, i) => (
+                  <div key={g.title} data-reveal style={v({ "--d": i })}>
+                    <h4>{g.title}</h4>
+                    <p>{g.roles}</p>
+                  </div>
+                ))}
+              </div>
+              <a href="#contact" className="link" data-reveal>{t.team.join} <ArrowIcon /></a>
+              <p className="muted">{t.team.joinBody}</p>
+            </div>
+            <canvas className="matrix" aria-hidden="true" />
+          </div>
+          <div className="container">
+            <Slot id="team" className="team__photo" pixel />
+          </div>
+        </section>
+
+        {/* ---------- 08 CONTACT + brief builder ---------- */}
+        <section className="contact" id="contact" data-theme="light">
           <div className="container contact__grid">
-            <div className="contact__copy" data-reveal>
-              <span className="pill pill--red">{t.contact.tag}</span>
-              <h2 className="h2 h2--xl">
-                <Words text={t.contact.title} /> <em><Words text={t.contact.titleAccent} from={t.contact.title.split(" ").length} /></em>
-              </h2>
-              <p className="lead">{t.contact.body}</p>
+            <div className="contact__copy">
+              <Label>{t.contact.label}</Label>
+              <Head thin={t.contact.title} bold={t.contact.titleBold} />
+              <p className="lead" data-reveal>{t.contact.body}</p>
+              <ol className="csteps">
+                {t.contact.steps.map((s, i) => (
+                  <li key={s.title} data-reveal style={v({ "--d": i })}>
+                    <small dir="ltr">{pad(i + 1)}</small>
+                    <div>
+                      <b>{s.title}</b>
+                      <p>{s.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
               <p className="contact__or">{t.contact.or}</p>
               <ul className="direct">
                 <li>
-                  <span className="pill pill--red">WhatsApp</span>
+                  <small>WhatsApp</small>
                   <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener" dir="ltr">{contact.whatsappDisplay}</a>
+                  <button type="button" className="copy" data-copy={contact.whatsappDisplay} data-copied={t.contact.copied}>{t.contact.copy}</button>
                 </li>
                 <li>
-                  <span className="pill pill--red">Instagram</span>
-                  <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noopener" dir="ltr">@{contact.instagram}</a>
+                  <small>Email</small>
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <button type="button" className="copy" data-copy={contact.email} data-copied={t.contact.copied}>{t.contact.copy}</button>
                 </li>
                 <li>
-                  <span className="pill pill--red">Email</span>
-                  <a href={`mailto:${contact.email}`} dir="ltr">{contact.email}</a>
+                  <small>Instagram</small>
+                  <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noopener">@{contact.instagram}</a>
                 </li>
               </ul>
             </div>
-            <div className="contact__form" data-reveal>
-              <form
-                className="form"
-                data-whatsapp={contact.whatsapp}
-                data-fallback={lang === "ar" ? "افتح واتساب وابعت الرسالة ←" : "Open WhatsApp to send →"}
-              >
-                <label className="field">
-                  <span>{t.contact.name}</span>
-                  <input name="name" required autoComplete="name" />
-                </label>
-                <label className="field">
-                  <span>{t.contact.phone}</span>
-                  <input name="phone" type="tel" required autoComplete="tel" dir="ltr" />
-                </label>
-                <label className="field">
-                  <span>{t.contact.email}</span>
-                  <input name="email" type="email" autoComplete="email" dir="ltr" />
-                </label>
-                <label className="field">
-                  <span>{t.contact.message}</span>
-                  <textarea name="message" rows={3} />
-                </label>
-                <button type="submit" className="btn btn--red">
-                  <span>{t.contact.send}</span>
+
+            <form className="brief" data-whatsapp={contact.whatsapp} data-hello={b.hello} noValidate>
+              <div className="brief__top">
+                <small>{b.title}</small>
+                <span className="brief__count" dir="ltr"><b data-brief-n>1</b> / 5</span>
+              </div>
+              <div className="brief__bar"><i /></div>
+
+              <fieldset className="bstep" data-key={b.keys.goal}>
+                <legend>{b.q.goal}</legend>
+                <div className="opts">
+                  {b.goals.map((g) => (
+                    <label key={g} className="opt"><input type="radio" name="goal" value={g} /><span>{g}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="bstep" data-key={b.keys.needs}>
+                <legend>{b.q.needs}</legend>
+                <div className="opts">
+                  {b.needs.map((g) => (
+                    <label key={g} className="opt"><input type="checkbox" name="needs" value={g} /><span>{g}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="bstep" data-key={b.keys.where}>
+                <legend>{b.q.where}</legend>
+                <div className="opts">
+                  {b.where.map((g) => (
+                    <label key={g} className="opt"><input type="checkbox" name="where" value={g} /><span>{g}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="bstep" data-key={b.keys.budget}>
+                <legend>{b.q.budget}</legend>
+                <div className="opts">
+                  {b.budgets.map((g) => (
+                    <label key={g} className="opt"><input type="radio" name="budget" value={g} /><span dir="auto">{g}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="bstep bstep--you">
+                <legend>{b.q.you}</legend>
+                <div className="fields">
+                  <label className="field"><span>{b.name}</span><input name="name" autoComplete="name" data-key={b.keys.name} required /></label>
+                  <label className="field"><span>{b.phone}</span><input name="phone" type="tel" autoComplete="tel" dir="ltr" data-key={b.keys.phone} required /></label>
+                  <label className="field field--wide"><span>{b.brand}</span><input name="brand" data-key={b.keys.brand} /></label>
+                  <label className="field field--wide"><span>{b.notes}</span><textarea name="notes" rows={3} data-key={b.keys.notes} /></label>
+                </div>
+              </fieldset>
+
+              <div className="brief__nav">
+                <button type="button" className="btn btn--ghost btn--sm" data-brief="back">{b.back}</button>
+                <button type="button" className="btn btn--sm" data-brief="next">
+                  <span>{b.next}</span>
                   <span className="btn__dot"><ArrowIcon /></span>
                 </button>
-              </form>
-            </div>
+                <button type="submit" className="btn btn--sm btn--red" data-brief="send">
+                  <span>{b.send}</span>
+                  <span className="btn__dot"><ArrowIcon /></span>
+                </button>
+              </div>
+            </form>
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <Marquee items={t.marquee} />
-        <div className="container footer__inner">
-          <div className="footer__big" data-reveal aria-hidden="true" lang="en" dir="ltr">
-            <Letters text="ALT CTRL DELETE" />
+      {/* ---------- footer: the logo with client names orbiting it ---------- */}
+      <footer className="footer" data-theme="dark">
+        <div className="footer__cloud" data-mouse>
+          {clients.map((c, i) => {
+            const a = (i / clients.length) * Math.PI * 2 - Math.PI / 2;
+            return (
+              <span
+                key={c.name}
+                className={`fcl client--s${c.style}`}
+                lang="en"
+                dir="ltr"
+                style={v({ "--x": `${(50 + Math.cos(a) * 40).toFixed(1)}%`, "--y": `${(50 + Math.sin(a) * 38).toFixed(1)}%`, "--z": (i % 3) + 1 })}
+              >
+                {c.name}
+              </span>
+            );
+          })}
+          <div className="footer__center">
+            <Image src="/brand/acd-logo-on-dark.png" alt="ACD | Alt Ctrl Delete" width={1454} height={905} className="footer__logo" />
+            <p>{t.footer.tagline}</p>
           </div>
-          <div className="footer__row">
-            <Image src="/brand/acd-logo.png" alt="ACD | Alt Ctrl Delete" width={1454} height={905} className="footer__logo" />
-            <p className="footer__tag">{t.footer.tagline}</p>
-            <p className="footer__meta">
-              <span dir="ltr">{contact.coords}</span>
-              <span>© {new Date().getFullYear()} ACD. {t.footer.rights}</span>
-            </p>
-          </div>
+        </div>
+        <div className="container footer__row">
+          <p><b>{t.footer.line}</b> · {contact.city[lang]}</p>
+          <nav className="footer__social" aria-label={t.footer.follow}>
+            <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noopener">Instagram</a>
+            <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
+            <a href={`mailto:${contact.email}`}>Email</a>
+          </nav>
+          <p className="footer__meta">
+            <span dir="ltr">{contact.coords}</span>
+            <span>© {year} ACD. {t.footer.rights}</span>
+          </p>
         </div>
       </footer>
 

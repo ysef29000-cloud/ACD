@@ -13,15 +13,12 @@ export const contact = {
   coords: "30.0444° N, 31.2357° E",
 };
 
-export type Service = {
-  label: string;
-  title: string;
-  body: string;
-};
+type Step = { key: string; title: string; sub: string; lead: string; body: string; note: string };
+type Item = { title: string; sub: string; body: string };
 
 type Dict = {
   dir: "ltr" | "rtl";
-  nav: { about: string; services: string; work: string; process: string; contact: string; cta: string; switchLang: string };
+  nav: { menu: string; close: string; cta: string; switchLang: string; items: { id: string; label: string }[] };
   hero: {
     kicker: string;
     word: string;
@@ -35,64 +32,115 @@ type Dict = {
     secondary: string;
     scroll: string;
   };
-  marquee: string[];
   about: {
-    tag: string;
-    title: string;
-    titleAccent: string;
+    label: string;
+    q: string;
+    qBold: string;
+    line2: string;
     body: string;
-    stats: { value: string; label: string }[];
+    cairoLabel: string;
+    cairoTitle: string;
+    cairoBold: string;
+    cairoBody: string;
+    cairoItems: { title: string; body: string }[];
+    closeThin: string;
+    closeBold: string;
   };
-  services: { tag: string; title: string; titleAccent: string; intro: string; items: Service[] };
+  method: { label: string; title: string; titleBold: string; steps: Step[]; finale: string; finaleBold: string };
+  services: { label: string; title: string; titleBold: string; items: Item[] };
   work: {
-    tag: string;
+    label: string;
+    collageTag: string;
     title: string;
-    titleAccent: string;
-    intro: string;
+    titleBold: string;
+    body: string;
+    perMonth: string;
+    platforms: string;
+    design: string;
+    seeStories: string;
     objective: string;
     did: string;
     results: string;
     resultsSoon: string;
-    slotTitle: string;
-    slotBody: string;
     allTitle: string;
-    allAccent: string;
+    allBold: string;
     view: string;
+    yourTitle: string;
+    yourBody: string;
   };
-  reels: { tag: string; title: string; titleAccent: string; intro: string; views: string; prev: string; next: string };
-  clients: { label: string };
-  process: {
-    tag: string;
+  stories: { label: string; title: string; titleBold: string; body: string; prev: string; next: string; hint: string; category: string };
+  reels: { title: string; titleBold: string; intro: string; prev: string; next: string };
+  results: {
+    label: string;
     title: string;
-    titleAccent: string;
-    steps: { key: string; title: string; body: string }[];
+    titleBold: string;
+    body: string;
+    storyLabel: string;
+    sample: string;
+    metric: string;
+    before: string;
+    after: string;
+    stats: { value: string; label: string }[];
+    clients: string;
+  };
+  team: {
+    label: string;
+    title: string;
+    titleBold: string;
+    body: string;
+    groups: { title: string; roles: string }[];
+    join: string;
+    joinBody: string;
   };
   contact: {
-    tag: string;
+    label: string;
     title: string;
-    titleAccent: string;
+    titleBold: string;
     body: string;
-    name: string;
-    phone: string;
-    email: string;
-    message: string;
-    send: string;
+    steps: { title: string; body: string }[];
     or: string;
+    copy: string;
+    copied: string;
+    brief: {
+      title: string;
+      hello: string;
+      q: { goal: string; needs: string; where: string; budget: string; you: string };
+      keys: { goal: string; needs: string; where: string; budget: string; name: string; phone: string; brand: string; notes: string };
+      goals: string[];
+      needs: string[];
+      where: string[];
+      budgets: string[];
+      name: string;
+      phone: string;
+      brand: string;
+      notes: string;
+      back: string;
+      next: string;
+      send: string;
+    };
   };
-  footer: { rights: string; tagline: string };
+  footer: { line: string; rights: string; tagline: string; follow: string };
+  float: { whatsapp: string };
 };
 
 export const dict: Record<Lang, Dict> = {
   en: {
     dir: "ltr",
     nav: {
-      about: "About",
-      services: "Services",
-      work: "Work",
-      process: "Process",
-      contact: "Contact",
+      menu: "Menu",
+      close: "Close",
       cta: "Start a project",
       switchLang: "عربي",
+      items: [
+        { id: "about", label: "About" },
+        { id: "method", label: "Method" },
+        { id: "services", label: "Services" },
+        { id: "work", label: "Work" },
+        { id: "stories", label: "Stories" },
+        { id: "results", label: "Results" },
+        { id: "team", label: "Team" },
+        { id: "contact", label: "Contact" },
+      ],
     },
     hero: {
       kicker: "Creative marketing agency",
@@ -107,95 +155,204 @@ export const dict: Record<Lang, Dict> = {
       secondary: "See our work",
       scroll: "Scroll",
     },
-    marquee: ["Social Media", "Reels", "Branding", "Paid Ads", "Content", "Production", "Strategy"],
     about: {
-      tag: "About",
-      title: "One full team.",
-      titleAccent: "One restart button.",
-      body: "ACD (Alt Ctrl Delete) is a full-service marketing team. We don't patch what isn't working; we step back, rethink it and rebuild it. From the first idea to the last report, everything is made in-house by one team that owns the result.",
-      stats: [
-        { value: "07", label: "Services under one roof" },
-        { value: "01", label: "Team, end to end" },
-        { value: "03", label: "Platforms we run daily" },
+      label: "01 — About",
+      q: "What is",
+      qBold: "ACD?",
+      line2: "One team behind one restart button.",
+      body: "ACD (Alt Ctrl Delete) is a full-service marketing team from Cairo. We don't patch what isn't working. We step back, rethink it and rebuild it, from the first idea to the last report.",
+      cairoLabel: "Cairo-born · Scroll-native",
+      cairoTitle: "Made in Cairo.",
+      cairoBold: "Built for the feed.",
+      cairoBody: "We know how Egyptians scroll, what makes them stop, and what makes them send you a message.",
+      cairoItems: [
+        { title: "Local depth.", body: "Real audiences, real dialect, real trends. Content that sounds like your customers, not like a translation." },
+        { title: "Feed fluency.", body: "Reels, stories, ads and DMs. We build for the apps your customers open fifty times a day." },
       ],
+      closeThin: "One team. Every format.",
+      closeBold: "A restart you can measure.",
+    },
+    method: {
+      label: "02 — Method",
+      title: "Three keys.",
+      titleBold: "One restart.",
+      steps: [
+        {
+          key: "Alt",
+          title: "Look at it differently",
+          sub: "Audit · Research · Angle",
+          lead: "Find the angle nobody is using.",
+          body: "We audit your accounts, audience and competitors, then pick the one angle that makes your brand impossible to scroll past.",
+          note: "Free Restart audit for every new brand",
+        },
+        {
+          key: "Ctrl",
+          title: "Take control",
+          sub: "Plan · Calendar · System",
+          lead: "A clear plan, not random posting.",
+          body: "What we post, where, when, and what every piece should achieve. One calendar, one look, one voice.",
+          note: "Monthly plan approved before anything goes live",
+        },
+        {
+          key: "Delete",
+          title: "Cut what doesn't work",
+          sub: "Data · Testing · Focus",
+          lead: "No content for the sake of content.",
+          body: "We test hooks, formats and ads, then cut anything that doesn't move your numbers.",
+          note: "Weekly reports, not monthly surprises",
+        },
+        {
+          key: "Enter",
+          title: "Restart & grow",
+          sub: "Launch · Ads · Scale",
+          lead: "Launch, measure, repeat.",
+          body: "Reels, campaigns and replies running every day, and every lead handed straight to your team.",
+          note: "Every lead lands in your WhatsApp",
+        },
+      ],
+      finale: "Ctrl + Alt + Delete",
+      finaleBold: "= Restart.",
     },
     services: {
-      tag: "Services",
-      title: "Everything your brand needs,",
-      titleAccent: "nothing it doesn't.",
-      intro: "Pick a single service or let us run the whole thing.",
+      label: "03 — Services",
+      title: "One partner.",
+      titleBold: "Every skill your brand needs.",
       items: [
-        { label: "Strategy", title: "Account Management", body: "Monthly plan, scheduling and performance tracking across Facebook, Instagram and TikTok." },
-        { label: "Production", title: "Reels", body: "Idea, script, shoot, edit, caption and publish. Built to stop the scroll." },
-        { label: "Design", title: "Social Design", body: "Posts, carousels, stories, reel covers and ad creatives with one consistent look." },
-        { label: "Production", title: "Photography & UGC", body: "Photographers, content creators and models for your place, team and product." },
-        { label: "Performance", title: "Paid Ads", body: "Campaign setup, creative testing and budget allocation driven by results." },
-        { label: "Community", title: "Moderation", body: "Replies to comments and messages every day, and every lead handed to your team." },
-        { label: "Data", title: "Reporting", body: "Weekly publishing reports and monthly numbers on reach, leads and spend." },
-        { label: "Identity", title: "Branding", body: "Positioning, visual identity and tone of voice for brands that need a fresh start." },
+        { title: "Account Management", sub: "Plan · Calendar · Platforms", body: "Monthly plan, scheduling and performance tracking across Facebook, Instagram and TikTok." },
+        { title: "Reels", sub: "Idea · Script · Shoot · Edit", body: "Idea, script, shoot, edit, caption and publish. Built to stop the scroll." },
+        { title: "Social Design", sub: "Posts · Carousels · Stories", body: "Posts, carousels, stories, reel covers and ad creatives with one consistent look." },
+        { title: "Photography & UGC", sub: "Photo · Creators · Models", body: "Photographers, content creators and models for your place, team and product." },
+        { title: "Paid Ads", sub: "Meta · TikTok · Google", body: "Campaign setup, creative testing and budget allocation driven by results." },
+        { title: "Moderation", sub: "Comments · DMs · Leads", body: "Replies to comments and messages every day, and every lead handed to your team." },
+        { title: "Reporting", sub: "Weekly · Monthly · Insights", body: "Weekly publishing reports and monthly numbers on reach, leads and spend." },
+        { title: "Branding", sub: "Identity · Voice · Positioning", body: "Positioning, visual identity and tone of voice for brands that need a fresh start." },
       ],
     },
     work: {
-      tag: "Work",
-      title: "Real brands.",
-      titleAccent: "Real restarts.",
-      intro: "A look at what we're building with our clients.",
+      label: "04 — Work",
+      collageTag: "Idea · Content · Every format",
+      title: "One idea.",
+      titleBold: "Every format.",
+      body: "One concept stretched into reels, posts, stories and ads without losing its meaning.",
+      perMonth: "Reels a month",
+      platforms: "Platforms",
+      design: "Design",
+      seeStories: "See the story",
       objective: "Objective",
       did: "What we do",
       results: "Results",
       resultsSoon: "Results coming soon",
-      slotTitle: "Your brand here",
-      slotBody: "We're taking on a few new partners this season.",
       allTitle: "Every project,",
-      allAccent: "one standard.",
+      allBold: "one standard.",
       view: "View project",
+      yourTitle: "Your brand here",
+      yourBody: "We're taking on a few new partners this season.",
+    },
+    stories: {
+      label: "05 — Stories",
+      title: "We don't just post.",
+      titleBold: "We build systems that sell.",
+      body: "Tap a brand to see what we did for it.",
+      prev: "Previous brand",
+      next: "Next brand",
+      hint: "Tap to skip · Hold to pause",
+      category: "Category",
     },
     reels: {
-      tag: "Reels",
       title: "Made to",
-      titleAccent: "stop the scroll.",
+      titleBold: "stop the scroll.",
       intro: "Idea, script, shoot and edit, all in-house.",
-      views: "views",
       prev: "Previous",
       next: "Next",
     },
-    clients: { label: "Brands that trusted the restart" },
-    process: {
-      tag: "Process",
-      title: "How we",
-      titleAccent: "restart a brand.",
-      steps: [
-        { key: "Alt", title: "Look at it differently", body: "We audit your accounts, audience and competitors to find the angle nobody is using." },
-        { key: "Ctrl", title: "Take control", body: "A clear plan: what we post, where, when, and what every piece should achieve." },
-        { key: "Delete", title: "Cut what doesn't work", body: "No content for the sake of content. Anything that doesn't move the numbers goes." },
-        { key: "Enter", title: "Restart & grow", body: "We launch, measure every week and keep improving what's working." },
+    results: {
+      label: "06 — Results",
+      title: "Numbers,",
+      titleBold: "not opinions.",
+      body: "Every restart is measured. This is what the curve looks like when the plan works.",
+      storyLabel: "Growth story",
+      sample: "Sample data",
+      metric: "Instagram followers · 90 days",
+      before: "Before",
+      after: "After",
+      stats: [
+        { value: "08", label: "Services under one roof" },
+        { value: "01", label: "Team, end to end" },
+        { value: "03", label: "Platforms we run daily" },
       ],
+      clients: "Brands that trusted the restart",
+    },
+    team: {
+      label: "07 — Team",
+      title: "Small team.",
+      titleBold: "Full stack.",
+      body: "Strategists, designers, editors, photographers and media buyers, in one room and on one plan.",
+      groups: [
+        { title: "Strategy & Accounts", roles: "Account managers · Strategists · Copywriters" },
+        { title: "Creative & Design", roles: "Art direction · Graphic design · Motion" },
+        { title: "Production", roles: "Photographers · Videographers · Editors · UGC creators" },
+        { title: "Performance & Data", roles: "Media buyers · Moderators · Reporting" },
+      ],
+      join: "Join the team",
+      joinBody: "Creative and hungry? Send us your work.",
     },
     contact: {
-      tag: "Contact",
+      label: "08 — Contact",
       title: "Ready for a",
-      titleAccent: "restart?",
-      body: "Tell us about your brand. We'll get back to you on WhatsApp.",
-      name: "Name",
-      phone: "Phone number",
-      email: "Email",
-      message: "Tell us about your brand",
-      send: "Send request",
+      titleBold: "restart?",
+      body: "Build your brief in 30 seconds. It lands straight in our WhatsApp.",
+      steps: [
+        { title: "Free Restart audit", body: "We look at your accounts and tell you what we'd change." },
+        { title: "Clear proposal", body: "Scope, deliverables and price, in writing." },
+        { title: "Kickoff", body: "First plan, first shoot, first post." },
+      ],
       or: "Or reach us directly",
+      copy: "Copy",
+      copied: "Copied",
+      brief: {
+        title: "Start with a brief",
+        hello: "Hi ACD, I'd like a restart.",
+        q: { goal: "What's the goal?", needs: "What do you need?", where: "Where should it run?", budget: "Monthly budget (EGP)", you: "About you" },
+        keys: { goal: "Goal", needs: "Needs", where: "Platforms", budget: "Budget", name: "Name", phone: "Phone", brand: "Brand", notes: "Notes" },
+        goals: ["Launch", "Awareness", "Sales", "Rebrand", "Always-on"],
+        needs: ["Reels", "Social media", "Design", "Photography", "Paid ads", "Branding", "Moderation", "Reports"],
+        where: ["Instagram", "Facebook", "TikTok", "Snapchat", "LinkedIn", "Website"],
+        budgets: ["Under 20K", "20K – 50K", "50K – 100K", "100K+"],
+        name: "Your name",
+        phone: "Phone number",
+        brand: "Brand name",
+        notes: "Anything else?",
+        back: "Back",
+        next: "Next",
+        send: "Send on WhatsApp",
+      },
     },
-    footer: { rights: "All rights reserved.", tagline: "We don't fix your marketing. We restart it." },
+    footer: {
+      line: "Creative marketing agency",
+      rights: "All rights reserved.",
+      tagline: "We don't fix your marketing. We restart it.",
+      follow: "Follow the restart",
+    },
+    float: { whatsapp: "WhatsApp" },
   },
 
   ar: {
     dir: "rtl",
     nav: {
-      about: "مين إحنا",
-      services: "خدماتنا",
-      work: "شغلنا",
-      process: "بنشتغل إزاي",
-      contact: "تواصل",
+      menu: "القائمة",
+      close: "إغلاق",
       cta: "ابدأ مشروعك",
       switchLang: "EN",
+      items: [
+        { id: "about", label: "مين إحنا" },
+        { id: "method", label: "طريقتنا" },
+        { id: "services", label: "خدماتنا" },
+        { id: "work", label: "شغلنا" },
+        { id: "stories", label: "قصص" },
+        { id: "results", label: "النتايج" },
+        { id: "team", label: "التيم" },
+        { id: "contact", label: "تواصل" },
+      ],
     },
     hero: {
       kicker: "وكالة تسويق إبداعي",
@@ -210,82 +367,184 @@ export const dict: Record<Lang, Dict> = {
       secondary: "شوف شغلنا",
       scroll: "انزل",
     },
-    marquee: ["سوشيال ميديا", "ريلز", "براندينج", "إعلانات", "محتوى", "إنتاج", "استراتيجية"],
     about: {
-      tag: "مين إحنا",
-      title: "تيم واحد متكامل.",
-      titleAccent: "وزرار Restart واحد.",
-      body: "ACD (Alt Ctrl Delete) تيم تسويق متكامل. إحنا مش بنرقّع اللي مش شغّال؛ بنرجع خطوة، نفكر من الأول ونبنيه صح. من أول فكرة لآخر تقرير، كل حاجة بتتعمل جوه التيم، وإحنا مسؤولين عن النتيجة.",
-      stats: [
-        { value: "07", label: "خدمات تحت سقف واحد" },
-        { value: "01", label: "تيم من الأول للآخر" },
-        { value: "03", label: "منصات بنديرها يوميًا" },
+      label: "01 — مين إحنا",
+      q: "يعني إيه",
+      qBold: "ACD؟",
+      line2: "تيم واحد ورا زرار Restart واحد.",
+      body: "ACD (Alt Ctrl Delete) تيم تسويق متكامل من القاهرة. إحنا مش بنرقّع اللي مش شغّال؛ بنرجع خطوة، نفكر من الأول ونبنيه صح، من أول فكرة لآخر تقرير.",
+      cairoLabel: "من القاهرة · للسكرول",
+      cairoTitle: "معمول في القاهرة.",
+      cairoBold: "ومتصمم للفيد.",
+      cairoBody: "عارفين المصريين بيسكرولوا إزاي، وإيه اللي بيوقّفهم، وإيه اللي بيخليهم يبعتولك رسالة.",
+      cairoItems: [
+        { title: "فاهمين السوق.", body: "جمهور حقيقي ولهجة حقيقية وتريندات حقيقية. محتوى بيتكلم زي عملاءك، مش ترجمة." },
+        { title: "فاهمين الفيد.", body: "ريلز وستوري وإعلانات ورسايل. بنبني للأبلكيشنز اللي عملاءك بيفتحوها خمسين مرة في اليوم." },
       ],
+      closeThin: "تيم واحد. كل الفورمات.",
+      closeBold: "وRestart تقدر تقيسه.",
+    },
+    method: {
+      label: "02 — طريقتنا",
+      title: "تلات زراير.",
+      titleBold: "و Restart واحد.",
+      steps: [
+        {
+          key: "Alt",
+          title: "نبص من زاوية تانية",
+          sub: "مراجعة · بحث · زاوية",
+          lead: "نلاقي الزاوية اللي محدش مستخدمها.",
+          body: "نراجع حساباتك وجمهورك ومنافسينك، ونختار الزاوية اللي تخلي البراند بتاعك مستحيل حد يعدّي عليه.",
+          note: "Restart Audit مجاني لكل براند جديد",
+        },
+        {
+          key: "Ctrl",
+          title: "نمسك الدفة",
+          sub: "خطة · كالندر · سيستم",
+          lead: "خطة واضحة، مش بوستات عشوائية.",
+          body: "ننشر إيه، وفين، وإمتى، وكل قطعة هدفها إيه. كالندر واحد، وشكل واحد، وصوت واحد.",
+          note: "الخطة الشهرية بتتوافق قبل أي حاجة تنزل",
+        },
+        {
+          key: "Delete",
+          title: "نشيل اللي مش شغال",
+          sub: "أرقام · تجربة · تركيز",
+          lead: "مفيش محتوى عشان المحتوى.",
+          body: "بنجرب الهوكس والفورمات والإعلانات، وبنشيل أي حاجة مش بتحرّك أرقامك.",
+          note: "تقارير كل أسبوع، مش مفاجآت آخر الشهر",
+        },
+        {
+          key: "Enter",
+          title: "Restart ونكبر",
+          sub: "إطلاق · إعلانات · توسّع",
+          lead: "نطلق، نقيس، ونكرر.",
+          body: "ريلز وحملات وردود شغالة كل يوم، وكل عميل محتمل بيوصل للتيم بتاعك على طول.",
+          note: "كل عميل محتمل بيوصل على واتساب بتاعك",
+        },
+      ],
+      finale: "Ctrl + Alt + Delete",
+      finaleBold: "= Restart.",
     },
     services: {
-      tag: "خدماتنا",
-      title: "كل اللي البراند بتاعك محتاجه،",
-      titleAccent: "ومفيش حاجة زيادة.",
-      intro: "اختار خدمة واحدة أو سيبنا نمسك كل حاجة.",
+      label: "03 — خدماتنا",
+      title: "شريك واحد.",
+      titleBold: "وكل اللي البراند بتاعك محتاجه.",
       items: [
-        { label: "استراتيجية", title: "إدارة الحسابات", body: "خطة شهرية وجدولة ومتابعة أداء على فيسبوك وإنستجرام وتيك توك." },
-        { label: "إنتاج", title: "الريلز", body: "فكرة وسكريبت وتصوير ومونتاج وكابشن ونشر. معمولة عشان توقّف السكرول." },
-        { label: "تصميم", title: "التصميمات", body: "بوستات وكاروسيل وستوري وأغلفة ريلز ومواد إعلانية بشكل واحد متناسق." },
-        { label: "إنتاج", title: "التصوير وUGC", body: "فوتوجرافر وصنّاع محتوى وموديلز للمكان والتيم والمنتج." },
-        { label: "أداء", title: "الإعلانات", body: "إعداد الحملات واختبار الإعلانات وتوزيع الميزانية حسب النتايج." },
-        { label: "مجتمع", title: "الموديريشن", body: "رد يومي على الكومنتات والرسايل، وكل عميل محتمل بيوصل للتيم بتاعك." },
-        { label: "أرقام", title: "التقارير", body: "تقرير أسبوعي بالنشر، وشهري بالأرقام والوصول والإنفاق." },
-        { label: "هوية", title: "البراندينج", body: "تموضع وهوية بصرية ونبرة صوت للبراندات اللي محتاجة بداية جديدة." },
+        { title: "إدارة الحسابات", sub: "خطة · كالندر · منصات", body: "خطة شهرية وجدولة ومتابعة أداء على فيسبوك وإنستجرام وتيك توك." },
+        { title: "الريلز", sub: "فكرة · سكريبت · تصوير · مونتاج", body: "فكرة وسكريبت وتصوير ومونتاج وكابشن ونشر. معمولة عشان توقّف السكرول." },
+        { title: "التصميمات", sub: "بوستات · كاروسيل · ستوري", body: "بوستات وكاروسيل وستوري وأغلفة ريلز ومواد إعلانية بشكل واحد متناسق." },
+        { title: "التصوير وUGC", sub: "تصوير · صنّاع محتوى · موديلز", body: "فوتوجرافر وصنّاع محتوى وموديلز للمكان والتيم والمنتج." },
+        { title: "الإعلانات", sub: "ميتا · تيك توك · جوجل", body: "إعداد الحملات واختبار الإعلانات وتوزيع الميزانية حسب النتايج." },
+        { title: "الموديريشن", sub: "كومنتات · رسايل · عملاء", body: "رد يومي على الكومنتات والرسايل، وكل عميل محتمل بيوصل للتيم بتاعك." },
+        { title: "التقارير", sub: "أسبوعي · شهري · تحليل", body: "تقرير أسبوعي بالنشر، وشهري بالأرقام والوصول والإنفاق." },
+        { title: "البراندينج", sub: "هوية · صوت · تموضع", body: "تموضع وهوية بصرية ونبرة صوت للبراندات اللي محتاجة بداية جديدة." },
       ],
     },
     work: {
-      tag: "شغلنا",
-      title: "براندات حقيقية.",
-      titleAccent: "وRestart حقيقي.",
-      intro: "نظرة على اللي بنبنيه مع عملائنا.",
+      label: "04 — شغلنا",
+      collageTag: "فكرة · محتوى · كل الفورمات",
+      title: "فكرة واحدة.",
+      titleBold: "بكل الفورمات.",
+      body: "فكرة واحدة بتتحول لريلز وبوستات وستوري وإعلانات من غير ما تفقد معناها.",
+      perMonth: "ريلز في الشهر",
+      platforms: "منصات",
+      design: "تصميمات",
+      seeStories: "شوف القصة",
       objective: "الهدف",
       did: "بنعمل إيه",
       results: "النتايج",
       resultsSoon: "النتايج قريب",
-      slotTitle: "البراند بتاعك هنا",
-      slotBody: "بنستقبل عدد محدود من الشركاء الجداد الموسم ده.",
       allTitle: "كل مشروع،",
-      allAccent: "بنفس المستوى.",
+      allBold: "بنفس المستوى.",
       view: "شوف المشروع",
+      yourTitle: "البراند بتاعك هنا",
+      yourBody: "بنستقبل عدد محدود من الشركاء الجداد الموسم ده.",
+    },
+    stories: {
+      label: "05 — قصص",
+      title: "إحنا مش بس بننشر.",
+      titleBold: "إحنا بنبني سيستم بيبيع.",
+      body: "دوس على أي براند وشوف عملناله إيه.",
+      prev: "البراند اللي قبله",
+      next: "البراند اللي بعده",
+      hint: "دوس عشان تعدّي · اضغط مطوّل عشان توقف",
+      category: "المجال",
     },
     reels: {
-      tag: "ريلز",
       title: "معمولة عشان",
-      titleAccent: "توقّف السكرول.",
+      titleBold: "توقّف السكرول.",
       intro: "فكرة وسكريبت وتصوير ومونتاج، كله جوه التيم.",
-      views: "مشاهدة",
       prev: "السابق",
       next: "التالي",
     },
-    clients: { label: "براندات وثقت في الـ Restart" },
-    process: {
-      tag: "بنشتغل إزاي",
-      title: "إزاي بنعمل",
-      titleAccent: "Restart للبراند.",
-      steps: [
-        { key: "Alt", title: "نبص من زاوية تانية", body: "نراجع حساباتك وجمهورك ومنافسينك عشان نلاقي الزاوية اللي محدش مستخدمها." },
-        { key: "Ctrl", title: "نمسك الدفة", body: "خطة واضحة: ننشر إيه، وفين، وإمتى، وكل قطعة هدفها إيه." },
-        { key: "Delete", title: "نشيل اللي مش شغال", body: "مفيش محتوى عشان المحتوى. أي حاجة مش بتحرّك الأرقام بتتشال." },
-        { key: "Enter", title: "Restart ونكبر", body: "نطلق، ونقيس كل أسبوع، ونطوّر اللي شغال." },
+    results: {
+      label: "06 — النتايج",
+      title: "أرقام،",
+      titleBold: "مش آراء.",
+      body: "كل Restart بيتقاس. ده شكل المنحنى لما الخطة بتشتغل.",
+      storyLabel: "قصة نمو",
+      sample: "أرقام تجريبية",
+      metric: "متابعين إنستجرام · ٩٠ يوم",
+      before: "قبل",
+      after: "بعد",
+      stats: [
+        { value: "08", label: "خدمات تحت سقف واحد" },
+        { value: "01", label: "تيم من الأول للآخر" },
+        { value: "03", label: "منصات بنديرها يوميًا" },
       ],
+      clients: "براندات وثقت في الـ Restart",
+    },
+    team: {
+      label: "07 — التيم",
+      title: "تيم صغير.",
+      titleBold: "بكل المهارات.",
+      body: "استراتيجيين ومصممين ومونتيرين ومصورين وميديا باييرز، في أوضة واحدة وعلى خطة واحدة.",
+      groups: [
+        { title: "استراتيجية وحسابات", roles: "أكاونت مانجرز · استراتيجيين · كوبي رايترز" },
+        { title: "كرييتف وتصميم", roles: "آرت دايركشن · جرافيك ديزاين · موشن" },
+        { title: "إنتاج", roles: "مصورين فوتو وفيديو · مونتيرين · صنّاع UGC" },
+        { title: "أداء وأرقام", roles: "ميديا باييرز · موديريتورز · تقارير" },
+      ],
+      join: "انضم للتيم",
+      joinBody: "مبدع وعندك شغف؟ ابعتلنا شغلك.",
     },
     contact: {
-      tag: "تواصل",
+      label: "08 — تواصل",
       title: "جاهز تعمل",
-      titleAccent: "Restart؟",
-      body: "احكيلنا عن البراند بتاعك، وهنرد عليك على واتساب.",
-      name: "الاسم",
-      phone: "رقم الموبايل",
-      email: "الإيميل",
-      message: "احكيلنا عن البراند بتاعك",
-      send: "ابعت الطلب",
+      titleBold: "Restart؟",
+      body: "اعمل البريف بتاعك في ٣٠ ثانية، وهيوصلنا على واتساب على طول.",
+      steps: [
+        { title: "Restart Audit مجاني", body: "نبص على حساباتك ونقولك هنغيّر إيه." },
+        { title: "عرض واضح", body: "المطلوب والتسليمات والسعر، مكتوبين." },
+        { title: "نبدأ", body: "أول خطة، وأول تصوير، وأول بوست." },
+      ],
       or: "أو كلمنا على طول",
+      copy: "نسخ",
+      copied: "اتنسخ",
+      brief: {
+        title: "ابدأ بالبريف",
+        hello: "أهلًا ACD، عايز أعمل Restart.",
+        q: { goal: "إيه الهدف؟", needs: "محتاج إيه؟", where: "هيتنشر فين؟", budget: "الميزانية الشهرية (جنيه)", you: "عرّفنا بيك" },
+        keys: { goal: "الهدف", needs: "المطلوب", where: "المنصات", budget: "الميزانية", name: "الاسم", phone: "الموبايل", brand: "البراند", notes: "ملاحظات" },
+        goals: ["إطلاق", "انتشار", "مبيعات", "ريبراند", "شغل مستمر"],
+        needs: ["ريلز", "سوشيال ميديا", "تصميمات", "تصوير", "إعلانات", "براندينج", "موديريشن", "تقارير"],
+        where: ["إنستجرام", "فيسبوك", "تيك توك", "سناب شات", "لينكدإن", "موقع"],
+        budgets: ["أقل من 20 ألف", "20 – 50 ألف", "50 – 100 ألف", "أكتر من 100 ألف"],
+        name: "اسمك",
+        phone: "رقم الموبايل",
+        brand: "اسم البراند",
+        notes: "حاجة تانية؟",
+        back: "رجوع",
+        next: "التالي",
+        send: "ابعت على واتساب",
+      },
     },
-    footer: { rights: "كل الحقوق محفوظة.", tagline: "إحنا مش بنصلّح التسويق بتاعك. إحنا بنعمله Restart." },
+    footer: {
+      line: "وكالة تسويق إبداعي",
+      rights: "كل الحقوق محفوظة.",
+      tagline: "إحنا مش بنصلّح التسويق بتاعك. إحنا بنعمله Restart.",
+      follow: "تابع الـ Restart",
+    },
+    float: { whatsapp: "واتساب" },
   },
 };

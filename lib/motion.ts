@@ -3,38 +3,65 @@
 
 import { initShape } from "./shape";
 
+const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+const ease = (k: number) => 1 - Math.pow(1 - k, 3);
+
 export function initSite(doc: Document = document): () => void {
   const win = doc.defaultView!;
   const root = doc.documentElement;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = win.matchMedia("(pointer: fine)").matches;
+  const wide = win.matchMedia("(min-width: 901px)");
   const cleanups: (() => void)[] = [];
   const on = <K extends keyof WindowEventMap>(t: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions) => {
     win.addEventListener(t, fn, opts);
     cleanups.push(() => win.removeEventListener(t, fn));
   };
+  const later = (fn: () => void, ms: number) => {
+    const id = win.setTimeout(fn, ms);
+    cleanups.push(() => win.clearTimeout(id));
+  };
 
-  /* ---------- nav ---------- */
-  doc.querySelectorAll<HTMLElement>(".nav").forEach((nav) => {
-    const burger = nav.querySelector<HTMLButtonElement>(".nav__burger");
-    burger?.addEventListener("click", () => {
-      const open = nav.classList.toggle("nav--open");
-      burger.setAttribute("aria-expanded", String(open));
-    });
-    nav.querySelectorAll(".nav__links a").forEach((a) =>
-      a.addEventListener("click", () => nav.classList.remove("nav--open"))
-    );
+  /* ---------- intro (once per visit) ---------- */
+  const hasIntro = !reduced && !root.classList.contains("no-intro") && !!doc.querySelector(".intro");
+  const introEnd = performance.now() + (hasIntro ? 3000 : 0);
+  if (hasIntro) {
+    root.classList.add("intro-lock");
+    later(() => root.classList.remove("intro-lock"), 3100);
+    later(() => root.classList.add("intro-done"), 3600);
+    try {
+      win.sessionStorage.setItem("acd-intro", "1");
+    } catch {
+      /* storage blocked */
+    }
+  } else root.classList.add("intro-done");
+
+  /* ---------- full-screen menu ---------- */
+  const menuBtns = Array.from(doc.querySelectorAll<HTMLButtonElement>("[data-menu]"));
+  const setMenu = (open: boolean) => {
+    root.classList.toggle("menu-open", open);
+    menuBtns.forEach((b) => b.setAttribute("aria-expanded", String(open)));
+  };
+  menuBtns.forEach((b) => b.addEventListener("click", () => setMenu(!root.classList.contains("menu-open"))));
+  doc.querySelectorAll(".menu a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  on("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
   });
 
   /* ---------- reveal on scroll ---------- */
   const reveals = doc.querySelectorAll<HTMLElement>("[data-reveal]");
+  const reveal = (el: Element) => {
+    const wait = el.closest(".hero") ? introEnd - performance.now() : 0;
+    if (wait > 0) later(() => el.classList.add("is-in"), wait);
+    else el.classList.add("is-in");
+  };
   if (reduced) reveals.forEach((el) => el.classList.add("is-in"));
   else {
     const revealIO = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            e.target.classList.add("is-in");
+            reveal(e.target);
             revealIO.unobserve(e.target);
           }
         }),
@@ -45,7 +72,6 @@ export function initSite(doc: Document = document): () => void {
   }
 
   /* ---------- number count-up ---------- */
-  const counters = doc.querySelectorAll<HTMLElement>("[data-count]");
   const countIO = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
@@ -57,26 +83,173 @@ export function initSite(doc: Document = document): () => void {
         const fmt = (n: number) => String(Math.round(n)).padStart(pad, "0");
         if (reduced) return void (el.textContent = fmt(to));
         const t0 = performance.now();
-        const dur = 1400;
         const tick = (now: number) => {
-          const k = Math.min(1, (now - t0) / dur);
-          el.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
+          const k = Math.min(1, (now - t0) / 1400);
+          el.textContent = fmt(to * ease(k));
           if (k < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
       }),
     { threshold: 0.6 }
   );
-  counters.forEach((el) => countIO.observe(el));
+  doc.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => countIO.observe(el));
   cleanups.push(() => countIO.disconnect());
 
-  /* ---------- scroll: progress bar, nav state, parallax, marquee speed ---------- */
-  const navs = doc.querySelectorAll<HTMLElement>(".nav");
-  const sections = Array.from(doc.querySelectorAll<HTMLElement>(".section, .hero"));
-  const tracks = Array.from(doc.querySelectorAll<HTMLElement>(".marquee__track"));
+  /* ---------- pinned sections ---------- */
+  type Pin = { el: HTMLElement; kind: string; last: number };
+  const pins: Pin[] = Array.from(doc.querySelectorAll<HTMLElement>("[data-pin]")).map((el) => ({
+    el,
+    kind: el.classList.contains("method__track") ? "method" : el.classList.contains("services__track") ? "services" : el.classList.contains("about__track") ? "about" : "plain",
+    last: -2,
+  }));
+
+  // method: Alt / Ctrl / Delete / Enter, one key per stretch of scroll
+  const drawLine = (track: HTMLElement, i: number) => {
+    const inner = track.querySelector<HTMLElement>(".method__inner");
+    const svg = track.querySelector<SVGSVGElement>(".method__line");
+    const path = svg?.querySelector("path");
+    const dot = svg?.querySelector("circle");
+    const key = track.querySelector<HTMLElement>(`.mkey[data-i="${i}"] .mkey__cap`);
+    const panel = track.querySelector<HTMLElement>(`.mpanel[data-i="${i}"]`);
+    if (!inner || !svg || !path || !dot || !key || !panel || i < 0) return;
+    const ir = inner.getBoundingClientRect();
+    const kr = key.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    const ltr = kr.left < pr.left;
+    const x1 = (ltr ? kr.right + 14 : kr.left - 14) - ir.left;
+    const y1 = kr.top + kr.height / 2 - ir.top;
+    const x3 = (ltr ? pr.left - 18 : pr.right + 18) - ir.left;
+    const y3 = pr.top + 22 - ir.top;
+    const x2 = x3 + (ltr ? -40 : 40);
+    path.setAttribute("d", `M${x1},${y1} L${x2},${y3} L${x3},${y3}`);
+    dot.setAttribute("cx", String(x1));
+    dot.setAttribute("cy", String(y1));
+    const len = path.getTotalLength();
+    path.style.transition = "none";
+    path.style.strokeDasharray = String(len);
+    path.style.strokeDashoffset = String(len);
+    path.getBoundingClientRect();
+    path.style.transition = "";
+    path.style.strokeDashoffset = "0";
+  };
+
+  const methodStep = (p: Pin, q: number) => {
+    const keys = Array.from(p.el.querySelectorAll<HTMLElement>(".mkey"));
+    const panels = Array.from(p.el.querySelectorAll<HTMLElement>(".mpanel"));
+    const n = keys.length;
+    const pos = q * (n + 0.8);
+    const finale = pos >= n;
+    const i = finale ? n : Math.min(n - 1, Math.floor(pos));
+    if (i === p.last) return;
+    p.last = i;
+    p.el.classList.toggle("is-finale", finale);
+    keys.forEach((k, j) => {
+      k.classList.toggle("is-active", j === i);
+      k.classList.toggle("is-past", j < i);
+    });
+    panels.forEach((k, j) => k.classList.toggle("is-active", j === i));
+    if (!finale) drawLine(p.el, i);
+  };
+
+  const ringNames: Map<HTMLElement, string[]> = new Map();
+  const servicesStep = (p: Pin, q: number) => {
+    const rows = Array.from(p.el.querySelectorAll<HTMLElement>(".srow"));
+    const segs = Array.from(p.el.querySelectorAll<SVGElement>(".ring__seg"));
+    const n = rows.length;
+    const i = wide.matches ? Math.min(n - 1, Math.floor(q * n * 1.02)) : -1;
+    if (i === p.last) return;
+    p.last = i;
+    p.el.classList.toggle("is-complete", i === n - 1);
+    rows.forEach((r, j) => {
+      r.classList.toggle("is-active", j === i);
+      r.classList.toggle("is-done", j < i);
+    });
+    segs.forEach((s, j) => {
+      s.classList.toggle("is-on", j <= i);
+      s.classList.toggle("is-active", j === i);
+    });
+    if (!ringNames.has(p.el)) {
+      const holder = p.el.querySelector<HTMLElement>("[data-ring-names]");
+      ringNames.set(p.el, JSON.parse(holder?.dataset.ringNames || "[]"));
+    }
+    const num = p.el.querySelector<HTMLElement>("[data-ring-n]");
+    const name = p.el.querySelector<HTMLElement>("[data-ring-name]");
+    const k = Math.max(0, i);
+    if (num) num.textContent = String(k + 1).padStart(2, "0");
+    if (name) {
+      name.textContent = ringNames.get(p.el)?.[k] ?? "";
+      name.classList.remove("is-swap");
+      void name.offsetWidth;
+      name.classList.add("is-swap");
+    }
+  };
+
+  /* ---------- scroll: progress, pins, scrub, nav theme, rail ---------- */
+  const navs = Array.from(doc.querySelectorAll<HTMLElement>(".nav"));
+  const floats = Array.from(doc.querySelectorAll<HTMLElement>(".wa-float"));
+  const themed = Array.from(doc.querySelectorAll<HTMLElement>("[data-theme]"));
+  const railLinks = Array.from(doc.querySelectorAll<HTMLAnchorElement>("[data-rail]"));
+  const scrubs = Array.from(doc.querySelectorAll<HTMLElement>("[data-scrub]"));
+  const parallax = Array.from(doc.querySelectorAll<HTMLElement>("[data-parallax]"));
+  const tracks = Array.from(doc.querySelectorAll<HTMLElement>(".clients__track"));
+  let aboutQ = 1;
+  let aboutE = 1;
+  let aboutOn = false;
+  let aboutTrack: HTMLElement | null = null; // the visible About track (set by the pin loop)
+
+  // the black circle of the About section, in viewport pixels (mirrors the CSS clip-path)
+  const circle = () => {
+    const r = (aboutTrack as HTMLElement).getBoundingClientRect();
+    const vw = win.innerWidth;
+    const vh = win.innerHeight;
+    const small = vw <= 900;
+    const pinTop = r.top > 0 ? r.top : Math.min(0, r.bottom - vh);
+    const pct = Math.min(small ? 1.6 : 1.5, Math.max(0, ((aboutE - 0.35) * 30.8 + aboutQ * 325) / 100));
+    return {
+      bottom: r.bottom,
+      cx: vw * (small ? 0.72 : 0.7),
+      cy: pinTop + vh * (small ? 0.4 : 0.5),
+      rad: pct * (Math.hypot(vw, vh) / Math.SQRT2),
+    };
+  };
+  const inCircle = (x: number, y: number) => {
+    if (!aboutTrack) return true;
+    const c = circle();
+    return y >= c.bottom || Math.hypot(x - c.cx, y - c.cy) < c.rad;
+  };
   let lastY = win.scrollY;
   let velocity = 0;
   let ticking = false;
+
+  const themeAt = (y: number, x = win.innerWidth / 2) => {
+    for (const s of themed) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) {
+        if (s.classList.contains("about")) return inCircle(x, y) ? "dark" : "light";
+        return s.dataset.theme;
+      }
+    }
+    return "light";
+  };
+
+  const growth = (el: HTMLElement, s: number) => {
+    const path = el.querySelector<SVGPathElement>(".growth__line");
+    const dot = el.querySelector<SVGCircleElement>(".growth__dot");
+    const num = el.querySelector<HTMLElement>("[data-growth-n]");
+    if (!path || !dot) return;
+    const len = path.getTotalLength();
+    const k = ease(s);
+    path.style.strokeDasharray = String(len);
+    path.style.strokeDashoffset = String(len * (1 - k));
+    const pt = path.getPointAtLength(len * k);
+    dot.setAttribute("cx", pt.x.toFixed(1));
+    dot.setAttribute("cy", pt.y.toFixed(1));
+    if (num) {
+      const from = Number(el.dataset.from);
+      const to = Number(el.dataset.to);
+      num.textContent = Math.round(from + (to - from) * k).toLocaleString("en-US");
+    }
+  };
 
   const onScroll = () => {
     if (ticking) return;
@@ -84,28 +257,78 @@ export function initSite(doc: Document = document): () => void {
     requestAnimationFrame(() => {
       ticking = false;
       const y = win.scrollY;
-      const max = Math.max(1, doc.documentElement.scrollHeight - win.innerHeight);
-      root.style.setProperty("--sy", String(y));
+      const vh = win.innerHeight;
+      const max = Math.max(1, root.scrollHeight - vh);
       root.style.setProperty("--progress", String(Math.min(1, y / max)));
-      navs.forEach((n) => n.classList.toggle("nav--scrolled", y > 12));
-      if (!reduced) {
-        const vh = win.innerHeight;
-        sections.forEach((s) => {
-          const r = s.getBoundingClientRect();
-          if (r.bottom < -200 || r.top > vh + 200) return;
-          // -1 when the section enters from below, 1 when it leaves at the top
-          const p = (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2);
-          s.style.setProperty("--p", p.toFixed(4));
+      root.style.setProperty("--sy", String(y));
+
+      pins.forEach((p) => {
+        const r = p.el.getBoundingClientRect();
+        if (!r.height) return;
+        const q = clamp(-r.top / Math.max(1, r.height - vh));
+        const e = clamp((vh - r.top) / vh);
+        p.el.style.setProperty("--q", q.toFixed(4));
+        p.el.style.setProperty("--e", e.toFixed(4));
+        if (p.kind === "about") {
+          aboutTrack = p.el;
+          aboutQ = q;
+          aboutE = e;
+          const c = circle();
+          aboutOn = q < 0.7 && r.bottom > 0 && c.rad > 0 && c.cy - c.rad < 110;
+        }
+        if (r.bottom < -vh || r.top > vh * 2) return;
+        if (p.kind === "method") methodStep(p, q);
+        if (p.kind === "services") servicesStep(p, q);
+      });
+
+      scrubs.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.height) return;
+        const s = reduced ? 1 : clamp((vh * 0.9 - r.top) / (vh * 0.65));
+        el.style.setProperty("--s", s.toFixed(4));
+        if (el.classList.contains("growth")) growth(el, s);
+      });
+
+      if (!reduced)
+        parallax.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty("--p", ((vh / 2 - (r.top + r.height / 2)) / vh).toFixed(4));
         });
-        velocity = y - lastY;
-      }
+
+      const vw = win.innerWidth;
+      const rtl = root.dir === "rtl";
+      const logoDark = themeAt(36, rtl ? vw - 60 : 60) === "dark";
+      const rightDark = themeAt(36, rtl ? 120 : vw - 120) === "dark";
+      navs.forEach((n) => {
+        n.classList.toggle("nav--dark", rightDark);
+        n.classList.toggle("nav--dl", logoDark);
+        n.classList.toggle("nav--scrolled", y > 12);
+        n.classList.toggle("nav--clear", aboutOn);
+      });
+      const floatTheme = themeAt(vh - 40, rtl ? 80 : vw - 80);
+      floats.forEach((f) => f.classList.toggle("wa-float--dark", floatTheme === "dark"));
+
+      let current = "";
+      railLinks.forEach((a) => {
+        const s = doc.getElementById(a.getAttribute("href")!.slice(1));
+        const r = s?.getBoundingClientRect();
+        if (r && r.height && r.top <= vh / 2 && r.bottom > vh / 2) current = a.dataset.rail!;
+      });
+      railLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.rail === current));
+      root.classList.toggle("rail-dark", themeAt(vh / 2, rtl ? 19 : vw - 19) === "dark");
+
+      velocity = y - lastY;
       lastY = y;
     });
   };
   on("scroll", onScroll, { passive: true });
+  on("resize", () => {
+    pins.forEach((p) => (p.last = -2));
+    onScroll();
+  });
   onScroll();
 
-  // marquees speed up with scroll and follow its direction
+  // client strip speeds up with scroll and follows its direction
   if (!reduced && tracks.length) {
     let raf = 0;
     let speed = 1;
@@ -122,9 +345,9 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
-  /* ---------- pointer: ribbon light, hero tilt, custom cursor ---------- */
+  /* ---------- pointer: shape light, hero/footer tilt, custom cursor ---------- */
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  const heroes = Array.from(doc.querySelectorAll<HTMLElement>(".hero"));
+  const tilted = Array.from(doc.querySelectorAll<HTMLElement>(".hero, [data-mouse]"));
   let cursor: HTMLElement | null = null;
   const cur = { x: -1000, y: -1000, tx: -1000, ty: -1000 };
 
@@ -146,7 +369,7 @@ export function initSite(doc: Document = document): () => void {
       cursor.setAttribute("aria-hidden", "true");
       doc.body.appendChild(cursor);
       cleanups.push(() => cursor?.remove());
-      const hot = "a, button, input, textarea, .service, .keystep, .slot, .pcard, .reel";
+      const hot = "a, button, input, textarea, label, .pcard, .reel, .scard";
       doc.addEventListener("pointerover", (e) => {
         const t = e.target as Element;
         cursor?.classList.toggle("cursor--hot", !!t.closest?.(hot));
@@ -160,7 +383,7 @@ export function initSite(doc: Document = document): () => void {
     const loop = () => {
       mouse.x += (mouse.tx - mouse.x) * 0.06;
       mouse.y += (mouse.ty - mouse.y) * 0.06;
-      heroes.forEach((h) => {
+      tilted.forEach((h) => {
         h.style.setProperty("--mx", mouse.x.toFixed(3));
         h.style.setProperty("--my", mouse.y.toFixed(3));
       });
@@ -175,19 +398,18 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
-  /* ---------- WebGL shapes ---------- */
+  /* ---------- WebGL shape ---------- */
   doc.querySelectorAll<HTMLElement>(".shape").forEach((w) => cleanups.push(initShape(w, mouse, reduced)));
 
-  /* ---------- background: dot field that lights up around the pointer ---------- */
+  /* ---------- background: dot field that wakes up around the pointer ---------- */
   doc.querySelectorAll<HTMLCanvasElement>("canvas.dots").forEach((cv) => {
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     let W = 0;
     let H = 0;
-    let dpr = 1;
     const gap = fine ? 26 : 22;
     const resize = () => {
-      dpr = Math.min(win.devicePixelRatio || 1, 2);
+      const dpr = Math.min(win.devicePixelRatio || 1, 2);
       W = win.innerWidth;
       H = win.innerHeight;
       cv.width = W * dpr;
@@ -196,27 +418,23 @@ export function initSite(doc: Document = document): () => void {
       cv.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const R = 170;
+    const R = 160;
     const draw = (time: number) => {
       if (!cv.getClientRects().length) return;
       ctx.clearRect(0, 0, W, H);
       const off = (win.scrollY * 0.15) % gap;
-      const mx = cur.x;
-      const my = cur.y;
       for (let y = -off; y < H + gap; y += gap) {
         for (let x = gap / 2; x < W; x += gap) {
-          const dx = x - mx;
-          const dy = y - my;
+          const dx = x - cur.x;
+          const dy = y - cur.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           const k = Math.max(0, 1 - dist / R);
-          // a slow diagonal wave keeps the field alive without a mouse
           const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + y * 0.008 - time * 0.0011);
-          const r = 0.9 + wave * 0.35 + k * 2.2;
+          const r = 0.85 + wave * 0.3 + k * 1.9;
           const push = k * 7;
           const px = x + (dist ? (dx / dist) * push : 0);
           const py = y + (dist ? (dy / dist) * push : 0);
-          if (k > 0.02) ctx.fillStyle = `rgba(191, 0, 10, ${0.18 + k * 0.62})`;
-          else ctx.fillStyle = `rgba(36, 31, 33, ${0.07 + wave * 0.06})`;
+          ctx.fillStyle = k > 0.9 ? "rgba(191, 0, 10, 0.9)" : `rgba(14, 14, 15, ${0.07 + wave * 0.05 + k * 0.55})`;
           ctx.beginPath();
           ctx.arc(px, py, r, 0, 6.2832);
           ctx.fill();
@@ -234,6 +452,140 @@ export function initSite(doc: Document = document): () => void {
     raf = requestAnimationFrame(loop);
     cleanups.push(() => cancelAnimationFrame(raf));
   });
+
+  /* ---------- team: dot matrix that spells ACD ---------- */
+  doc.querySelectorAll<HTMLCanvasElement>("canvas.matrix").forEach((cv) => {
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const gap = 16;
+    let cols = 0;
+    let rows = 0;
+    let mask: boolean[] = [];
+    let vals: number[] = [];
+    let targets: number[] = [];
+    let visible = false;
+    const build = () => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = Math.min(win.devicePixelRatio || 1, 2);
+      cv.width = r.width * dpr;
+      cv.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.floor(r.width / gap);
+      rows = Math.floor(r.height / gap);
+      const off = doc.createElement("canvas");
+      off.width = cols;
+      off.height = rows;
+      const o = off.getContext("2d")!;
+      o.fillStyle = "#000";
+      o.textAlign = "center";
+      o.textBaseline = "middle";
+      o.font = `900 ${Math.floor(Math.min(rows * 0.62, cols * 0.42))}px Archivo, sans-serif`;
+      o.fillText("ACD", cols / 2, rows / 2 + 1);
+      const data = o.getImageData(0, 0, cols, rows).data;
+      mask = Array.from({ length: cols * rows }, (_, i) => data[i * 4 + 3] > 110);
+      vals = new Array(cols * rows).fill(0);
+      targets = new Array(cols * rows).fill(0);
+    };
+    let phase = 0;
+    const setPhase = () => {
+      phase = (phase + 1) % 3;
+      targets = mask.map((m) => (phase === 1 ? (m ? 1 : 0) : Math.random() < 0.07 ? 1 : 0));
+    };
+    const draw = () => {
+      const r = cv.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          const k = j * cols + i;
+          vals[k] += (targets[k] - vals[k]) * 0.08;
+          const val = vals[k];
+          ctx.fillStyle = val > 0.05 ? `rgba(220, 20, 30, ${0.25 + val * 0.75})` : "rgba(255, 255, 255, 0.16)";
+          ctx.beginPath();
+          ctx.arc(i * gap + gap / 2, j * gap + gap / 2, 2 + val * 1.6, 0, 6.2832);
+          ctx.fill();
+        }
+    };
+    build();
+    setPhase();
+    on("resize", build);
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(cv);
+    cleanups.push(() => io.disconnect());
+    if (reduced) {
+      targets = mask.map((m) => (m ? 1 : 0));
+      vals = targets.slice();
+      return draw();
+    }
+    let raf = 0;
+    let last = 0;
+    const loop = (time: number) => {
+      if (visible) {
+        if (time - last > 2600) {
+          last = time;
+          setPhase();
+        }
+        draw();
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+  });
+
+  /* ---------- pixel reveal for real photos ---------- */
+  const pixelIO = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        pixelIO.unobserve(e.target);
+        const box = e.target as HTMLElement;
+        const img = box.querySelector("img");
+        if (!img || reduced) return box.classList.add("is-sharp");
+        const run = () => {
+          const w = box.clientWidth;
+          const h = box.clientHeight;
+          const cv = doc.createElement("canvas");
+          cv.className = "pixel__cv";
+          cv.width = w;
+          cv.height = h;
+          box.appendChild(cv);
+          const ctx = cv.getContext("2d")!;
+          const tmp = doc.createElement("canvas");
+          const t = tmp.getContext("2d")!;
+          const iw = img.naturalWidth;
+          const ih = img.naturalHeight;
+          const s = Math.max(w / iw, h / ih);
+          const sw = w / s;
+          const sh = h / s;
+          const sx = (iw - sw) / 2;
+          const sy = (ih - sh) / 2;
+          const blocks = [40, 26, 16, 10, 6, 3];
+          let i = 0;
+          const step = () => {
+            if (i >= blocks.length) {
+              box.classList.add("is-sharp");
+              cv.remove();
+              return;
+            }
+            const b = blocks[i++];
+            tmp.width = Math.max(1, Math.ceil(w / b));
+            tmp.height = Math.max(1, Math.ceil(h / b));
+            t.drawImage(img, sx, sy, sw, sh, 0, 0, tmp.width, tmp.height);
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, 0, 0, w, h);
+            win.setTimeout(step, 90);
+          };
+          step();
+        };
+        if (img.complete && img.naturalWidth) run();
+        else img.addEventListener("load", run, { once: true });
+      }),
+    { threshold: 0.35 }
+  );
+  doc.querySelectorAll<HTMLElement>("[data-pixel]").forEach((el) => pixelIO.observe(el));
+  cleanups.push(() => pixelIO.disconnect());
 
   /* ---------- project filters ---------- */
   doc.querySelectorAll<HTMLElement>(".allwork").forEach((box) => {
@@ -257,7 +609,7 @@ export function initSite(doc: Document = document): () => void {
   });
 
   /* ---------- reels: arrow buttons + drag to scroll ---------- */
-  doc.querySelectorAll<HTMLElement>("#reels, [id^='reels']").forEach((sec) => {
+  doc.querySelectorAll<HTMLElement>(".stories").forEach((sec) => {
     const strip = sec.querySelector<HTMLElement>(".reels");
     if (!strip) return;
     const step = () => (strip.querySelector<HTMLElement>(".reel")?.offsetWidth ?? 280) + 20;
@@ -278,53 +630,168 @@ export function initSite(doc: Document = document): () => void {
       sl = strip.scrollLeft;
       strip.classList.add("is-drag");
     });
-    win.addEventListener("pointermove", (e) => {
+    on("pointermove", (e) => {
       if (down) strip.scrollLeft = sl - (e.clientX - sx);
     });
-    win.addEventListener("pointerup", () => {
+    on("pointerup", () => {
       down = false;
       strip.classList.remove("is-drag");
     });
   });
 
-  /* ---------- process keys press themselves in order ---------- */
-  doc.querySelectorAll<HTMLElement>(".keys").forEach((keys) => {
-    const steps = Array.from(keys.querySelectorAll<HTMLElement>(".keystep"));
-    if (!steps.length || reduced) return;
-    let i = -1;
-    let timer = 0;
-    const next = () => {
-      steps.forEach((s) => s.classList.remove("is-pressed"));
-      i = (i + 1) % (steps.length + 1);
-      if (i < steps.length) steps[i].classList.add("is-pressed");
-      timer = win.setTimeout(next, i === steps.length - 1 ? 1300 : i === steps.length ? 900 : 650);
+  /* ---------- stories viewer (Instagram-style) ---------- */
+  doc.querySelectorAll<HTMLElement>("[data-stories]").forEach((viewer) => {
+    const section = viewer.closest<HTMLElement>(".stories") ?? viewer;
+    const cards = Array.from(viewer.querySelectorAll<HTMLElement>(".scard"));
+    const bubbles = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-bubble]"));
+    if (!cards.length) return;
+    const DUR = 4200;
+    let pi = 0;
+    let si = 0;
+    let elapsed = 0;
+    let paused = false;
+    let visible = false;
+    let downAt = 0;
+
+    const bars = (card: HTMLElement) => Array.from(card.querySelectorAll<HTMLElement>(".scard__bars i"));
+    const slides = (card: HTMLElement) => Array.from(card.querySelectorAll<HTMLElement>(".sslide"));
+    const paint = (fill: number) => bars(cards[pi]).forEach((b, k) => b.style.setProperty("--f", String(k < si ? 1 : k === si ? fill : 0)));
+
+    const show = (p: number, s: number) => {
+      pi = (p + cards.length) % cards.length;
+      si = s;
+      elapsed = 0;
+      cards.forEach((c, k) => {
+        c.classList.toggle("is-on", k === pi);
+        c.classList.toggle("is-prev", k === (pi - 1 + cards.length) % cards.length);
+        c.classList.toggle("is-next", k === (pi + 1) % cards.length);
+      });
+      slides(cards[pi]).forEach((sl, k) => sl.classList.toggle("is-on", k === si));
+      bubbles.forEach((b, k) => {
+        b.classList.toggle("is-active", k === pi);
+        if (k === pi) b.classList.add("is-seen");
+      });
+      paint(0);
     };
-    const keysIO = new IntersectionObserver(([e]) => {
-      win.clearTimeout(timer);
-      if (e.isIntersecting) next();
-      else steps.forEach((s) => s.classList.remove("is-pressed"));
-    }, { threshold: 0.4 });
-    keysIO.observe(keys);
-    cleanups.push(() => {
-      keysIO.disconnect();
-      win.clearTimeout(timer);
+    const next = () => {
+      const n = slides(cards[pi]).length;
+      if (si + 1 < n) show(pi, si + 1);
+      else show(pi + 1, 0);
+    };
+    const prev = () => {
+      if (si > 0) show(pi, si - 1);
+      else show(pi - 1, 0);
+    };
+
+    section.querySelectorAll<HTMLButtonElement>("[data-story]").forEach((b) =>
+      b.addEventListener("click", () => show(pi + (b.dataset.story === "next" ? 1 : -1), 0))
+    );
+    bubbles.forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.bubble), 0)));
+    cards.forEach((c) => {
+      c.addEventListener("pointerdown", () => {
+        downAt = performance.now();
+        paused = true;
+      });
+      c.addEventListener("pointerleave", () => (paused = false));
+      c.addEventListener("pointerup", (e) => {
+        paused = false;
+        if (performance.now() - downAt > 260 || !c.classList.contains("is-on")) return;
+        const r = c.getBoundingClientRect();
+        const left = e.clientX - r.left < r.width / 3;
+        const rtl = getComputedStyle(c).direction === "rtl";
+        if (left !== rtl) prev();
+        else next();
+      });
+    });
+
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 });
+    io.observe(viewer);
+    cleanups.push(() => io.disconnect());
+    show(0, 0);
+    if (reduced) return;
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = now - last;
+      last = now;
+      if (visible && !paused && !doc.hidden) {
+        elapsed += dt;
+        if (elapsed >= DUR) next();
+        else paint(elapsed / DUR);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+  });
+
+  /* ---------- copy buttons ---------- */
+  doc.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+    const label = b.textContent;
+    b.addEventListener("click", async () => {
+      try {
+        await win.navigator.clipboard.writeText(b.dataset.copy || "");
+        b.textContent = b.dataset.copied || "✓";
+        b.classList.add("is-done");
+        win.setTimeout(() => {
+          b.textContent = label;
+          b.classList.remove("is-done");
+        }, 1600);
+      } catch {
+        /* clipboard blocked */
+      }
     });
   });
 
-  /* ---------- contact form -> WhatsApp ---------- */
-  doc.querySelectorAll<HTMLFormElement>("form[data-whatsapp]").forEach((form) => {
+  /* ---------- brief builder -> WhatsApp ---------- */
+  doc.querySelectorAll<HTMLFormElement>("form.brief").forEach((form) => {
+    const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>(".bstep"));
+    const counter = form.querySelector<HTMLElement>("[data-brief-n]");
+    const back = form.querySelector<HTMLButtonElement>('[data-brief="back"]');
+    const nextBtn = form.querySelector<HTMLButtonElement>('[data-brief="next"]');
+    let i = 0;
+    const go = (k: number) => {
+      i = clamp(k, 0, steps.length - 1);
+      steps.forEach((s, j) => {
+        s.classList.toggle("is-on", j === i);
+        s.classList.toggle("is-left", j < i);
+      });
+      form.style.setProperty("--k", String((i + 1) / steps.length));
+      if (counter) counter.textContent = String(i + 1);
+      form.classList.toggle("is-first", i === 0);
+      form.classList.toggle("is-last", i === steps.length - 1);
+    };
+    form.classList.add("brief--wizard");
+    go(0);
+    back?.addEventListener("click", () => go(i - 1));
+    nextBtn?.addEventListener("click", () => go(i + 1));
+    form.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((r) =>
+      r.addEventListener("change", () => win.setTimeout(() => go(i + 1), 320))
+    );
+
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const f = new FormData(form);
-      const label = (n: string) => form.querySelector(`[name="${n}"]`)?.closest("label")?.querySelector("span")?.textContent ?? n;
-      const text = [
-        `${label("name")}: ${f.get("name") ?? ""}`,
-        `${label("phone")}: ${f.get("phone") ?? ""}`,
-        `${label("email")}: ${f.get("email") ?? ""}`,
-        "",
-        String(f.get("message") ?? ""),
-      ].join("\n");
-      const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+      if (i < steps.length - 1) return go(steps.length - 1);
+      const missing = Array.from(form.querySelectorAll<HTMLInputElement>("[required]")).filter((el) => !el.value.trim());
+      if (missing.length) {
+        missing.forEach((el) => {
+          el.closest(".field")?.classList.add("is-err");
+          el.addEventListener("input", () => el.closest(".field")?.classList.remove("is-err"), { once: true });
+        });
+        missing[0].focus();
+        return;
+      }
+      const lines = [form.dataset.hello || "", ""];
+      steps.forEach((s) => {
+        const key = s.dataset.key;
+        if (!key) return;
+        const vals = Array.from(s.querySelectorAll<HTMLInputElement>("input:checked")).map((x) => x.value);
+        if (vals.length) lines.push(`${key}: ${vals.join(", ")}`);
+      });
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(".fields [data-key]").forEach((el) => {
+        if (el.value.trim()) lines.push(`${el.dataset.key}: ${el.value.trim()}`);
+      });
+      const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
       let opened: Window | null = null;
       try {
         opened = win.open(url, "_blank");
@@ -342,7 +809,7 @@ export function initSite(doc: Document = document): () => void {
           form.appendChild(link);
         }
         link.href = url;
-        link.textContent = form.dataset.fallback || "Open WhatsApp →";
+        link.textContent = "WhatsApp →";
       }
     });
   });
