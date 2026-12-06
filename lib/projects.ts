@@ -80,6 +80,16 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "egoir",
+    name: "EGOIR",
+    sector: { en: "Fashion", ar: "فاشون" },
+    category: "reels",
+    year: "",
+    sample: false,
+    tone: 1,
+    cover: { kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" },
+  },
+  {
     slug: "slot-1",
     name: "",
     sector: { en: "", ar: "" },

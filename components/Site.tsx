@@ -232,7 +232,7 @@ function StoryCard({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
           <div className="sslide sslide--text">
             <small>{t.stories.category}</small>
             <p className="sslide__big">{cat}</p>
-            {p.sample ? null : <p className="sslide__sub">{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>}
+            {p.sample ? null : <p className="sslide__sub">{p.sector[lang]}{p.year ? <> · <span dir="ltr">{p.year}</span></> : null}</p>}
           </div>
         )}
       </div>
@@ -530,7 +530,7 @@ export default function Site({ lang }: { lang: Lang }) {
                   <div className="pcard__meta">
                     <div>
                       <h4 lang={p.name ? "en" : lang}>{nameOf(p, lang)}</h4>
-                      {p.sample ? null : <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>}
+                      {p.sample ? null : <p>{p.sector[lang]}{p.year ? <> · <span dir="ltr">{p.year}</span></> : null}</p>}
                     </div>
                     <span className="pcard__cat">{categories.find((c) => c.key === p.category)!.label[lang]}</span>
                   </div>
