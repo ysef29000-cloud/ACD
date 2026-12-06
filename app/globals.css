@@ -981,14 +981,6 @@ html[dir="rtl"] .progress {
   transform-origin: right;
 }
 
-/* page-wide dot field (shows through light sections) */
-.dots {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
 /* custom cursor (mouse only, added by script) */
 .cursor {
   position: fixed;
@@ -1112,53 +1104,20 @@ html[dir="rtl"] .progress {
 .select__h--bl { bottom: -6px; left: -6px; }
 .select__h--br { bottom: -6px; right: -6px; }
 
-.hero__visual {
-  position: absolute;
-  z-index: 2;
-  left: 75%;
-  top: 54%;
-  width: clamp(210px, 27vw, 420px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%)
-    translate(calc(var(--mx, 0) * 22px), calc(var(--my, 0) * -16px + var(--sy, 0) * -0.12px));
-}
-
-.hero__visual .shape {
-  animation: blobIn 1.6s var(--ease) calc(var(--intro) + 0.4s) both;
-}
-
-.shape {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 34px 30px rgba(0, 0, 0, 0.28));
-}
-
-.shape canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.shape--fallback {
-  inset: 14%;
-  border-radius: 50%;
-  background: radial-gradient(circle, transparent 34%, #555 35%, #111 48%, #000 64%, transparent 65%);
-}
-
-.shape--fallback canvas {
-  display: none;
-}
-
-/* words that appear and disappear around the shape, one after another */
+/* words that pop up on and around the RESTART word, one after another */
 .hero__tags {
   position: absolute;
-  inset: -4%;
-  direction: ltr;
+  inset: 0;
   pointer-events: none;
+  transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * -10px));
 }
 
 .htag {
   position: absolute;
+  z-index: 2;
+  line-height: 1.4;
+  font-stretch: 100%;
+  letter-spacing: 0;
   padding: 8px 16px;
   border-radius: 999px;
   font-family: var(--font-en);
@@ -1201,18 +1160,18 @@ html[lang="ar"] .htag {
   border: 1.5px solid var(--ink);
 }
 
-.htag--s0 { left: 6%; top: 6%; }
-.htag--s1 { left: 74%; top: 8%; }
-.htag--s2 { left: -8%; top: 42%; }
-.htag--s3 { left: 84%; top: 50%; }
-.htag--s4 { left: 12%; top: 84%; }
-.htag--s5 { left: 62%; top: 90%; }
-.htag--s6 { left: 38%; top: -4%; }
-.htag--s7 { left: -10%; top: 20%; }
-.htag--s8 { left: 88%; top: 28%; }
-.htag--s9 { left: 32%; top: 96%; }
-.htag--s10 { left: -6%; top: 66%; }
-.htag--s11 { left: 80%; top: 74%; }
+.htag--s0 { left: 4%; top: -16%; }
+.htag--s1 { left: 70%; top: 18%; }
+.htag--s2 { left: 22%; top: 62%; }
+.htag--s3 { left: 84%; top: 98%; }
+.htag--s4 { left: 46%; top: -18%; }
+.htag--s5 { left: 8%; top: 30%; }
+.htag--s6 { left: 56%; top: 70%; }
+.htag--s7 { left: 30%; top: 104%; }
+.htag--s8 { left: 88%; top: -14%; }
+.htag--s9 { left: 40%; top: 22%; }
+.htag--s10 { left: -4%; top: 94%; }
+.htag--s11 { left: 74%; top: 52%; }
 
 @keyframes tagCycle {
   0% {
@@ -1378,17 +1337,6 @@ html[lang="ar"] .hero__scroll {
     transform: translateY(110%);
   }
   to {
-    transform: none;
-  }
-}
-
-@keyframes blobIn {
-  from {
-    opacity: 0;
-    transform: scale(0.55) rotate(-12deg);
-  }
-  to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -3734,11 +3682,6 @@ html[lang="ar"] .wm {
   .hero__word {
     font-size: 23vw;
   }
-  .hero__visual {
-    width: 34vw;
-    left: 73%;
-    top: 76%;
-  }
   .hero__badge {
     top: -26px;
     font-size: 11px;
@@ -3914,15 +3857,10 @@ html[lang="ar"] .wm {
   .hero__bar {
     margin-top: 26px;
   }
-  .htag--s2,
-  .htag--s7,
-  .htag--s10 {
-    left: -2%;
-  }
   .htag--s3,
   .htag--s8,
   .htag--s11 {
-    left: 66%;
+    left: 62%;
   }
   .wa-float span {
     display: none;
@@ -4006,5 +3944,120 @@ html[lang="ar"] .wm {
   .cursor,
   .progress {
     display: none;
+  }
+}
+
+/* ---------- travelling key ---------- */
+/* Each heading ends in an empty socket; one keycap (added by lib/motion.ts)
+   flies from socket to socket down the whole page. */
+
+.dock {
+  --key: clamp(46px, 4.4vw, 66px);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  margin-inline-start: 0.3em;
+  vertical-align: middle;
+  border: 1.5px dashed currentColor;
+  border-radius: 14px;
+  opacity: 0.35;
+  font-family: var(--font-en);
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+  transition: opacity 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+
+.dock i {
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.dock--on {
+  opacity: 0.12;
+  border-style: solid;
+}
+
+.dock--on i {
+  opacity: 0;
+}
+
+.dock--hero {
+  position: absolute;
+  top: -10px;
+  right: 5%;
+  margin: 0;
+  transform: translateY(-100%);
+}
+
+.dock--footer {
+  margin: 22px auto 0;
+  display: grid;
+}
+
+.ktrav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.6s var(--ease);
+}
+
+html:not(.intro-done) .ktrav,
+html.menu-open .ktrav {
+  opacity: 0;
+}
+
+.ktrav__cap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #f1f1f1 100%);
+  border: 1.5px solid var(--ink);
+  box-shadow:
+    inset 0 -6px 0 rgba(0, 0, 0, 0.09),
+    0 calc(6px + var(--fly, 0) * 26px) calc(14px + var(--fly, 0) * 30px) rgba(0, 0, 0, calc(0.22 + var(--fly, 0) * 0.12));
+  color: var(--ink);
+  font-family: var(--font-en);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ktrav__cap i {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(191, 0, 10, 0.7);
+}
+
+.ktrav__cap.is-press {
+  animation: keyPress 0.42s var(--ease);
+}
+
+@keyframes keyPress {
+  0% { transform: none; }
+  35% { transform: translateY(4px) scale(0.92); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.25); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    opacity: 0.6;
+    border-style: solid;
   }
 }

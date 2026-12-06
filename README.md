@@ -22,8 +22,8 @@ Deploys on Vercel as a standard Next.js app.
 | Project artwork placeholder (cards, reels, stories) | `components/Art.tsx` |
 | Photo / video slots (about background, Cairo grid, studio, team) | `components/Slot.tsx` + `lib/images.ts` |
 | Page sections | `components/Site.tsx` |
-| Hero 3D liquid ring (WebGL) | `lib/shape.ts` |
-| All motion and interaction (intro, pinned sections, circle reveal, keys, services ring, collage, stories viewer, growth chart, dot matrix, brief wizard, cursor) | `lib/motion.ts` |
+| Travelling key + its sockets (`Dock` in Site.tsx, labels per section) | `lib/motion.ts`, `components/Site.tsx` |
+| All motion and interaction (intro, travelling key, pinned sections, circle reveal, keys, services ring, collage, stories viewer, growth chart, dot matrix, brief wizard, cursor) | `lib/motion.ts` |
 | Colors, fonts, all styles | `app/globals.css` (tokens at the top) |
 | Logos | `public/brand/` |
 | SEO titles / descriptions | `lib/meta.ts` |

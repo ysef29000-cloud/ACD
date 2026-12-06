@@ -1,7 +1,6 @@
 // All interactive behaviour and motion for the site, written as plain DOM
 // code so the same file powers the Next.js site and the single-file preview.
 
-import { initShape } from "./shape";
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const ease = (k: number) => 1 - Math.pow(1 - k, 3);
@@ -345,7 +344,7 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
-  /* ---------- pointer: shape light, hero/footer tilt, custom cursor ---------- */
+  /* ---------- pointer: hero/footer tilt, custom cursor ---------- */
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const tilted = Array.from(doc.querySelectorAll<HTMLElement>(".hero, [data-mouse]"));
   let cursor: HTMLElement | null = null;
@@ -397,61 +396,6 @@ export function initSite(doc: Document = document): () => void {
     raf = requestAnimationFrame(loop);
     cleanups.push(() => cancelAnimationFrame(raf));
   }
-
-  /* ---------- WebGL shape ---------- */
-  doc.querySelectorAll<HTMLElement>(".shape").forEach((w) => cleanups.push(initShape(w, mouse, reduced)));
-
-  /* ---------- background: dot field that wakes up around the pointer ---------- */
-  doc.querySelectorAll<HTMLCanvasElement>("canvas.dots").forEach((cv) => {
-    const ctx = cv.getContext("2d");
-    if (!ctx) return;
-    let W = 0;
-    let H = 0;
-    const gap = fine ? 26 : 22;
-    const resize = () => {
-      const dpr = Math.min(win.devicePixelRatio || 1, 2);
-      W = win.innerWidth;
-      H = win.innerHeight;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      cv.style.width = W + "px";
-      cv.style.height = H + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const R = 160;
-    const draw = (time: number) => {
-      if (!cv.getClientRects().length) return;
-      ctx.clearRect(0, 0, W, H);
-      const off = (win.scrollY * 0.15) % gap;
-      for (let y = -off; y < H + gap; y += gap) {
-        for (let x = gap / 2; x < W; x += gap) {
-          const dx = x - cur.x;
-          const dy = y - cur.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const k = Math.max(0, 1 - dist / R);
-          const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + y * 0.008 - time * 0.0011);
-          const r = 0.85 + wave * 0.3 + k * 1.9;
-          const push = k * 7;
-          const px = x + (dist ? (dx / dist) * push : 0);
-          const py = y + (dist ? (dy / dist) * push : 0);
-          ctx.fillStyle = k > 0.9 ? "rgba(191, 0, 10, 0.9)" : `rgba(14, 14, 15, ${0.07 + wave * 0.05 + k * 0.55})`;
-          ctx.beginPath();
-          ctx.arc(px, py, r, 0, 6.2832);
-          ctx.fill();
-        }
-      }
-    };
-    resize();
-    on("resize", resize);
-    if (reduced) return draw(0);
-    let raf = 0;
-    const loop = (time: number) => {
-      draw(time);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    cleanups.push(() => cancelAnimationFrame(raf));
-  });
 
   /* ---------- team: dot matrix that spells ACD ---------- */
   doc.querySelectorAll<HTMLCanvasElement>("canvas.matrix").forEach((cv) => {
@@ -813,6 +757,103 @@ export function initSite(doc: Document = document): () => void {
       }
     });
   });
+
+  /* ---------- travelling key: one keycap that flies from socket to socket ---------- */
+  // Every section heading ends in an empty key socket (.dock). As the page
+  // scrolls, the key leaves the socket it sits in, arcs and spins across the
+  // screen, flips to the next label and plugs into the next socket.
+  const docks = Array.from(doc.querySelectorAll<HTMLElement>("[data-dock]"));
+  if (docks.length && !reduced) {
+    const key = doc.createElement("div");
+    key.className = "ktrav";
+    key.setAttribute("aria-hidden", "true");
+    key.innerHTML = '<span class="ktrav__cap"><b lang="en"></b><i></i></span>';
+    doc.body.appendChild(key);
+    cleanups.push(() => key.remove());
+    const cap = key.firstElementChild as HTMLElement;
+    const label = cap.querySelector("b")!;
+    const BASE = 64;
+    const pos = { x: -200, y: -200, s: 1, r: 0, init: false };
+    let shown = "";
+    let landed = -1;
+    let onDock: HTMLElement | null = null;
+    const smooth = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
+    let raf = 0;
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const vh = win.innerHeight;
+      const pts = docks
+        .map((el) => ({ el, r: el.getBoundingClientRect(), k: el.dataset.dock || "" }))
+        .filter((d) => d.r.width > 0);
+      if (!pts.length) return;
+      // near the bottom of the page the catch line slides down, so the last
+      // socket (in the footer) still gets its key
+      const maxY = doc.documentElement.scrollHeight - vh;
+      const A = vh * 0.58 + vh * 0.4 * clamp((win.scrollY - (maxY - vh * 0.6)) / (vh * 0.6));
+      let i = 0;
+      pts.forEach((d, n) => {
+        if (d.r.top + d.r.height / 2 <= A) i = n;
+      });
+      const a = pts[i];
+      const b = pts[i + 1];
+      const yA = a.r.top + a.r.height / 2;
+      const raw = b ? clamp((vh * 1.02 - (b.r.top + b.r.height / 2)) / (vh * 1.02 - A)) : 0;
+      const e = smooth(raw);
+      const pad = 110;
+      // once its socket scrolls away, the key drifts across the screen in a
+      // slow figure-eight until the next socket comes up and catches it
+      const vw = win.innerWidth;
+      const sy = win.scrollY;
+      const wx = vw * (0.5 + 0.36 * Math.sin(sy / 900));
+      const wy = vh * (0.42 + 0.14 * Math.sin(sy / 520));
+      const w = smooth(clamp((pad - yA) / 260));
+      const x0 = a.r.left + a.r.width / 2 + (wx - (a.r.left + a.r.width / 2)) * w;
+      const y0 = clamp(yA, pad, vh - pad) + (wy - clamp(yA, pad, vh - pad)) * w;
+      const x1 = b ? b.r.left + b.r.width / 2 : x0;
+      const y1 = b ? clamp(b.r.top + b.r.height / 2, pad, vh - pad) : y0;
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const dist = Math.hypot(dx, dy) || 1;
+      const dir = i % 2 ? 1 : -1;
+      const arc = Math.sin(Math.PI * e) * Math.min(240, dist * 0.45) * dir;
+      const tx = x0 + dx * e + (-dy / dist) * arc;
+      const ty = y0 + dy * e + (dx / dist) * arc;
+      const size = a.r.width + ((b ? b.r.width : a.r.width) - a.r.width) * e;
+      key.classList.toggle("ktrav--free", w > 0.5 && e < 0.5);
+      const ts = (size / BASE) * (1 + Math.sin(Math.PI * e) * 0.35);
+      const tr = e * 360 * dir + w * (1 - e) * Math.sin(sy / 340) * 28;
+      if (!pos.init) Object.assign(pos, { x: tx, y: ty, s: ts, r: tr, init: true });
+      const f = 0.3;
+      pos.x += (tx - pos.x) * f;
+      pos.y += (ty - pos.y) * f;
+      pos.s += (ts - pos.s) * f;
+      pos.r += (tr - pos.r) * f;
+      key.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pos.r.toFixed(1)}deg) scale(${pos.s.toFixed(3)})`;
+      key.style.setProperty("--fly", Math.sin(Math.PI * e).toFixed(3));
+      const next = e < 0.5 || !b ? a.k : b.k;
+      if (next !== shown) {
+        shown = next;
+        label.textContent = next;
+        cap.dataset.k = next;
+      }
+      // the socket the key sits in looks filled; landing presses the key
+      const parked = raw < 0.02 && w < 0.01 && Math.abs(yA - y0) < 1 ? a.el : raw > 0.98 && b ? b.el : null;
+      if (parked !== onDock) {
+        onDock?.classList.remove("dock--on");
+        parked?.classList.add("dock--on");
+        onDock = parked;
+      }
+      const at = parked ? pts.findIndex((d) => d.el === parked) : -1;
+      if (at >= 0 && at !== landed) {
+        landed = at;
+        cap.classList.remove("is-press");
+        void cap.offsetWidth;
+        cap.classList.add("is-press");
+      } else if (at < 0 && raw > 0.1 && raw < 0.9) landed = -1;
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+  }
 
   return () => cleanups.forEach((fn) => fn());
 }
