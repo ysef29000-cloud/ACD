@@ -852,5 +852,37 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
+  /* ---------- real reels: play while on screen, tap the speaker for sound ---------- */
+  const reelVids = Array.from(doc.querySelectorAll<HTMLVideoElement>("[data-reel-video]"));
+  if (reelVids.length) {
+    const playIO = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const vid = e.target as HTMLVideoElement;
+          if (e.isIntersecting && !reduced) vid.play().catch(() => {});
+          else vid.pause();
+        }),
+      { threshold: 0.6 }
+    );
+    reelVids.forEach((vid) => playIO.observe(vid));
+    cleanups.push(() => playIO.disconnect());
+    doc.querySelectorAll<HTMLButtonElement>("[data-reel-sound]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const vid = btn.parentElement?.querySelector("video");
+        if (!vid) return;
+        const on = vid.muted;
+        reelVids.forEach((o) => {
+          o.muted = true;
+          o.closest(".reel")?.classList.remove("reel--sound");
+        });
+        vid.muted = !on;
+        if (on) {
+          vid.closest(".reel")?.classList.add("reel--sound");
+          vid.play().catch(() => {});
+        }
+      })
+    );
+  }
+
   return () => cleanups.forEach((fn) => fn());
 }

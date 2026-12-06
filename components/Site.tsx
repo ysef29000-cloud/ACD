@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { contact, dict, type Lang } from "@/lib/content";
-import { bySlug, categories, clients, projects, reels, sampleStatus, type Project } from "@/lib/projects";
+import { bySlug, categories, clients, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
 import Art from "./Art";
 import Slot from "./Slot";
 import { ArrowIcon } from "./Icons";
@@ -181,18 +181,19 @@ function StoryCard({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
   const f = p.featured;
   const n = storySlides(p);
   const cat = categories.find((c) => c.key === p.category)!.label[lang];
+  const nm = nameOf(p, lang);
   return (
-    <article className="scard" data-i={i} data-slides={n} aria-label={p.name}>
+    <article className={`scard ${p.sample ? "scard--empty" : ""}`} data-i={i} data-slides={n} aria-label={nm}>
       <div className="scard__bars" aria-hidden="true">
         {Array.from({ length: n }, (_, k) => (
           <span key={k}><i /></span>
         ))}
       </div>
       <div className="scard__head">
-        <span className="scard__av" lang="en">{p.name.slice(0, 1)}</span>
+        <span className="scard__av" lang="en">{p.name ? p.name.slice(0, 1) : "+"}</span>
         <div>
-          <b lang="en" dir="ltr">{p.name}</b>
-          <small>{p.sample ? sampleStatus[lang] : p.status?.[lang] ?? p.sector[lang]}</small>
+          <b lang={p.name ? "en" : lang}>{nm}</b>
+          {p.sample ? null : <small>{p.status?.[lang] ?? p.sector[lang]}</small>}
         </div>
       </div>
       <div className="scard__slides">
@@ -231,7 +232,7 @@ function StoryCard({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
           <div className="sslide sslide--text">
             <small>{t.stories.category}</small>
             <p className="sslide__big">{cat}</p>
-            <p className="sslide__sub">{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
+            {p.sample ? null : <p className="sslide__sub">{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>}
           </div>
         )}
       </div>
@@ -247,7 +248,7 @@ export default function Site({ lang }: { lang: Lang }) {
   const home = lang === "en" ? "/" : "/ar";
   const other = lang === "en" ? "/ar" : "/";
   const dimCount = t.hero.titleDim.split(" ").length;
-  const story = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  const story = [...projects.filter((p) => !p.sample), ...projects.filter((p) => p.sample).slice(0, 3)];
   const lead = bySlug("one-rose-clinic");
   const b = t.contact.brief;
   const year = new Date().getFullYear();
@@ -521,15 +522,15 @@ export default function Site({ lang }: { lang: Lang }) {
             </div>
             <div className="grid">
               {projects.map((p, i) => (
-                <article key={p.slug} className="pcard" data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
+                <article key={p.slug} className={`pcard ${p.sample ? "pcard--empty" : ""}`} data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
                   <div className="pcard__media">
                     <Art name={p.name} media={p.cover} tone={p.tone} />
                     <span className="pcard__view">{t.work.view} <ArrowIcon /></span>
                   </div>
                   <div className="pcard__meta">
                     <div>
-                      <h4 lang="en" dir="ltr">{p.name}</h4>
-                      <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>
+                      <h4 lang={p.name ? "en" : lang}>{nameOf(p, lang)}</h4>
+                      {p.sample ? null : <p>{p.sector[lang]} · <span dir="ltr">{p.year}</span></p>}
                     </div>
                     <span className="pcard__cat">{categories.find((c) => c.key === p.category)!.label[lang]}</span>
                   </div>
@@ -571,8 +572,8 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="bubbles">
               {story.map((p, i) => (
                 <button key={p.slug} type="button" className="bubble" data-bubble={i}>
-                  <span className="bubble__ring"><span className={`bubble__in bubble__in--t${p.tone}`} lang="en">{p.name.slice(0, 1)}</span></span>
-                  <small lang="en" dir="ltr">{p.name}</small>
+                  <span className="bubble__ring"><span className={`bubble__in bubble__in--t${p.tone}`} lang="en">{p.name ? p.name.slice(0, 1) : "+"}</span></span>
+                  <small lang={p.name ? "en" : lang}>{nameOf(p, lang)}</small>
                 </button>
               ))}
             </div>
@@ -586,18 +587,20 @@ export default function Site({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="reels" data-reveal>
-            {reels.map((r, i) => {
-              const p = bySlug(r.project);
-              return (
-                <article key={i} className="reel" style={v({ "--d": i })}>
-                  <Art name={p.name} media={{ kind: "reel", ratio: "9/16", image: r.image, video: r.video, views: r.views }} tone={(p.tone + i) % 4} />
-                  <div className="reel__meta">
-                    <b>{r.title[lang]}</b>
-                    <span lang="en" dir="ltr">{p.name}</span>
-                  </div>
-                </article>
-              );
-            })}
+            {reels.map((r, i) => (
+              <article key={r.video} className="reel reel--real" style={v({ "--d": i })}>
+                <div className="art art--reel reel__video" style={{ aspectRatio: "9/16" }}>
+                  <video className="art__media" src={r.video} poster={r.image} muted loop playsInline preload="none" data-reel-video />
+                  <button type="button" className="reel__sound" data-reel-sound aria-label="Sound">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path className="reel__wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                  </button>
+                </div>
+                <div className="reel__meta">
+                  <b>{r.title[lang]}</b>
+                  <span lang="en" dir="ltr">{r.client}</span>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -610,24 +613,12 @@ export default function Site({ lang }: { lang: Lang }) {
               <p className="lead" data-reveal>{t.results.body}</p>
             </div>
 
-            <div className="growth" data-scrub data-from="1240" data-to="4370">
+            {/* growth story: empty until a real client's numbers are ready */}
+            <div className="growth growth--empty">
               <div className="growth__meta">
                 <small>{t.results.storyLabel}</small>
-                <h3 lang="en" dir="ltr">Kahwa House</h3>
-                <span className="tag-sample">{t.results.sample}</span>
-                <p>{t.results.metric}</p>
+                <h3>{sampleStatus[lang]}</h3>
               </div>
-              <div className="growth__nums" dir="ltr">
-                <div><b>1,240</b><small>{t.results.before}</small></div>
-                <div><b data-growth-n>1,240</b><small>{t.results.after}</small></div>
-              </div>
-              <svg className="growth__chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
-                <g className="growth__grid">
-                  {[40, 90, 140, 190].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} />)}
-                </g>
-                <path className="growth__line" d="M0,196 C60,192 90,186 130,178 S210,168 250,156 S320,134 360,122 S430,96 470,80 S550,44 596,28" />
-                <circle className="growth__dot" r="7" cx="0" cy="196" />
-              </svg>
             </div>
 
             <div className="stats">

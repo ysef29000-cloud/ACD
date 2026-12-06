@@ -31,7 +31,7 @@ export default function Art({
   if (media.video) {
     return (
       <div className={cls} style={style}>
-        <video className="art__media" src={media.video} muted loop playsInline autoPlay preload="metadata" />
+        <video className="art__media" src={media.video} poster={media.image} muted loop playsInline autoPlay preload="metadata" />
       </div>
     );
   }

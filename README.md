@@ -34,13 +34,14 @@ Photo slots read their file from `public/img/<id>.(jpg|webp|png|mp4)` at build t
 placeholder that names the missing file until it exists. Ids, sizes and ready-to-use generation
 prompts are in [`IMAGE-PROMPTS.md`](IMAGE-PROMPTS.md). The team photo must be a real one.
 
-## Sample content — replace before launch
+## Real work and empty slots
 
-Every project in `lib/projects.ts` with `sample: true` is a **made-up placeholder**
-(brand name, numbers and visuals) so the layout can be judged. The same goes for
-the reels list, every client name except One Rose Clinic, and the "Kahwa House" growth
-chart in Results (it is labelled "Sample data" on the page).
-Replace or delete them before the site goes live.
+- **Reels** (`reels` in `lib/projects.ts`) are real ACD videos, stored in `public/work/` as
+  540×960 MP4 with a JPG cover. They play while on screen; the speaker button turns sound on.
+- **Projects** marked `sample: true` are empty slots: no name, no numbers, shown as "Coming soon".
+  Fill them in as real work comes in (see below).
+- **Clients** are the real brands from the reels.
+- **Growth story** in Results is an empty "Coming soon" box until a client's numbers are ready.
 
 ## Adding real work
 
