@@ -88,6 +88,22 @@ export const projects: Project[] = [
     sample: false,
     tone: 1,
     cover: { kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" },
+    featured: {
+      visual: "brand",
+      objective: {
+        en: "Take EGOIR from the first idea all the way to a live brand: content, website and ads, all by one team.",
+        ar: "ناخد EGOIR من أول فكرة لحد براند شغّال: محتوى وويب سايت وإعلانات، كله مع تيم واحد.",
+      },
+      did: [
+        { en: "Idea & creative direction", ar: "الفكرة والـ creative direction" },
+        { en: "Content & reels", ar: "محتوى وريلز" },
+        { en: "Shooting & editing", ar: "تصوير ومونتاج" },
+        { en: "Website", ar: "ويب سايت" },
+        { en: "Paid ads", ar: "إعلانات ممولة" },
+      ],
+      results: [],
+      platforms: [],
+    },
   },
   {
     slug: "slot-1",
