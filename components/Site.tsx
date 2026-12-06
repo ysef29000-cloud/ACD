@@ -5,7 +5,7 @@ import { contact, dict, type Lang } from "@/lib/content";
 import { bySlug, categories, clients, projects, reels, sampleStatus, type Project } from "@/lib/projects";
 import Art from "./Art";
 import Slot from "./Slot";
-import { ArrowIcon, RestartIcon } from "./Icons";
+import { ArrowIcon } from "./Icons";
 import Motion from "./Motion";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -320,7 +320,6 @@ export default function Site({ lang }: { lang: Lang }) {
                 <i className="select__h select__h--tr" />
                 <i className="select__h select__h--bl" />
                 <i className="select__h select__h--br" />
-                <span className="hero__badge">restart.psd</span>
                 <div className="hero__tags" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
                   {t.hero.tags.map((tag, i) => (
                     <span key={tag} className={`htag htag--s${i} htag--v${i % 3}`} style={v({ "--i": i })}>
@@ -355,7 +354,7 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="hero__bar">
               <span dir="ltr">{contact.coords}</span>
               <a href="#about" className="hero__scroll">
-                <RestartIcon className="spin" /> {t.hero.scroll}
+                {t.hero.scroll}
               </a>
               <span dir="ltr">ACD — ©{year}</span>
             </div>

@@ -1075,20 +1075,6 @@ html[dir="rtl"] .progress {
   animation-delay: calc(var(--intro) + 0.25s + var(--i) * 0.07s);
 }
 
-.hero__badge {
-  position: absolute;
-  top: -30px;
-  left: -2px;
-  padding: 3px 9px;
-  border-radius: 4px;
-  background: var(--red);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  transform-origin: left bottom;
-  animation: pop 0.4s var(--ease) calc(var(--intro) + 2.1s) both;
-}
 
 .select__h {
   position: absolute;
@@ -3681,10 +3667,6 @@ html[lang="ar"] .wm {
   }
   .hero__word {
     font-size: 23vw;
-  }
-  .hero__badge {
-    top: -26px;
-    font-size: 11px;
   }
   .htag {
     font-size: 12px;
