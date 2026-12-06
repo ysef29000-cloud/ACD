@@ -3991,6 +3991,11 @@ html[lang="ar"] .wm {
   56%, 100% { opacity: 0; }
 }
 
+/* while the cursor sits in the rail it is the active marker */
+.rail-merged .rail a.is-active {
+  opacity: 0;
+}
+
 html:not(.intro-done) .trav,
 html.menu-open .trav {
   opacity: 0;

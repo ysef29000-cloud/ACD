@@ -760,8 +760,9 @@ export function initSite(doc: Document = document): () => void {
 
   /* ---------- travelling cursor: one red text cursor for the whole page ---------- */
   // Every section heading ends in a spot (.dock). The cursor blinks there as
-  // if the line was just typed; on scroll it turns into a small dot, glides to
-  // the next heading and becomes a cursor again.
+  // if the line was just typed; when the heading scrolls away it slips into
+  // the side rail as the current-section marker, then leaves it as a dot for
+  // the next heading.
   const docks = Array.from(doc.querySelectorAll<HTMLElement>("[data-dock]"));
   if (docks.length && !reduced) {
     const dot = doc.createElement("div");
@@ -794,30 +795,43 @@ export function initSite(doc: Document = document): () => void {
       const cy = (r: DOMRect) => r.top + r.height / 2;
       const raw = b ? clamp((vh * 1.02 - cy(b.r)) / (vh * 1.02 - A)) : 0;
       const e = smooth(raw);
-      // when its heading has scrolled away, the dot floats slowly across the
-      // screen until the next heading comes up
+      // once its heading scrolls away, the cursor merges into the side rail and
+      // becomes the marker of the current section; with no rail (phones) it
+      // floats slowly across the screen instead
       const pad = 110;
       const yA = cy(a.r);
       const w = smooth(clamp((pad - yA) / 260));
-      const fx = vw * (0.5 + 0.3 * Math.sin(sy / 1100));
-      const fy = vh * (0.45 + 0.1 * Math.sin(sy / 700));
-      const ax = cx(a.r) + (fx - cx(a.r)) * w;
-      const ay = clamp(yA, pad, vh - pad) + (fy - clamp(yA, pad, vh - pad)) * w;
+      const railA = railLinks.find((l) => l.classList.contains("is-active"));
+      const rr = railA && railA.offsetParent ? railA.getBoundingClientRect() : null;
+      const hx = cx(a.r);
+      const hy = clamp(yA, pad, vh - pad);
+      const gx = rr ? cx(rr) : vw * (0.5 + 0.3 * Math.sin(sy / 1100));
+      const gy = rr ? cy(rr) : vh * (0.45 + 0.1 * Math.sin(sy / 700));
+      const gw = rr ? rr.width : DOT;
+      const gh = rr ? rr.height : DOT;
+      const hw = Math.max(3, a.r.width);
+      const hh = a.r.height;
+      // between heading and rail it turns into a dot for the trip
+      const trip = Math.sin(Math.PI * w);
+      const ax = hx + (gx - hx) * w + Math.sin(Math.PI * w) * -40;
+      const ay = hy + (gy - hy) * w;
+      const aw = (hw + (gw - hw) * w) * (1 - trip) + DOT * trip;
+      const ah = (hh + (gh - hh) * w) * (1 - trip) + DOT * trip;
       const bx = b ? cx(b.r) : ax;
       const by = b ? clamp(cy(b.r), pad, vh - pad) : ay;
+      const bw = b ? Math.max(3, b.r.width) : aw;
+      const bh = b ? b.r.height : ah;
       const dx = bx - ax;
       const dy = by - ay;
       const dist = Math.hypot(dx, dy) || 1;
-      const arc = Math.sin(Math.PI * e) * Math.min(120, dist * 0.22) * (i % 2 ? 1 : -1);
+      const fly = Math.sin(Math.PI * e);
+      const arc = fly * Math.min(120, dist * 0.22) * (i % 2 ? 1 : -1);
       const tx = ax + dx * e + (-dy / dist) * arc;
       const ty = ay + dy * e + (dx / dist) * arc;
-      // shape: a thin bar the height of the heading when parked, a dot in flight
-      const bar = Math.max(1 - w, 0) * (1 - Math.sin(Math.PI * e)) ;
-      const src = e < 0.5 ? a.r : (b ? b.r : a.r);
-      const tw = DOT + (Math.max(3, src.width) - DOT) * bar;
-      const th = DOT + (src.height - DOT) * bar;
+      const tw = (aw + (bw - aw) * e) * (1 - fly) + DOT * fly;
+      const th = (ah + (bh - ah) * e) * (1 - fly) + DOT * fly;
       if (!pos.init) Object.assign(pos, { x: tx, y: ty, w: tw, h: th, init: true });
-      const f = 0.18;
+      const f = 0.2;
       pos.x += (tx - pos.x) * f;
       pos.y += (ty - pos.y) * f;
       pos.w += (tw - pos.w) * f;
@@ -825,8 +839,9 @@ export function initSite(doc: Document = document): () => void {
       dot.style.width = pos.w.toFixed(1) + "px";
       dot.style.height = pos.h.toFixed(1) + "px";
       dot.style.transform = `translate3d(${(pos.x - pos.w / 2).toFixed(1)}px, ${(pos.y - pos.h / 2).toFixed(1)}px, 0)`;
-      const parked = bar > 0.97 ? (e < 0.5 ? a.el : b!.el) : null;
+      const parked = e < 0.03 && w < 0.03 ? a.el : e > 0.97 && b ? b.el : null;
       dot.classList.toggle("trav--parked", !!parked);
+      root.classList.toggle("rail-merged", !!rr && e < 0.03 && w > 0.97);
       if (parked !== onDock) {
         onDock?.classList.remove("dock--on");
         parked?.classList.add("dock--on");
