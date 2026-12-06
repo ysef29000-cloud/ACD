@@ -758,98 +758,80 @@ export function initSite(doc: Document = document): () => void {
     });
   });
 
-  /* ---------- travelling key: one keycap that flies from socket to socket ---------- */
-  // Every section heading ends in an empty key socket (.dock). As the page
-  // scrolls, the key leaves the socket it sits in, arcs and spins across the
-  // screen, flips to the next label and plugs into the next socket.
+  /* ---------- travelling cursor: one red text cursor for the whole page ---------- */
+  // Every section heading ends in a spot (.dock). The cursor blinks there as
+  // if the line was just typed; on scroll it turns into a small dot, glides to
+  // the next heading and becomes a cursor again.
   const docks = Array.from(doc.querySelectorAll<HTMLElement>("[data-dock]"));
   if (docks.length && !reduced) {
-    const key = doc.createElement("div");
-    key.className = "ktrav";
-    key.setAttribute("aria-hidden", "true");
-    key.innerHTML = '<span class="ktrav__cap"><b lang="en"></b><i></i></span>';
-    doc.body.appendChild(key);
-    cleanups.push(() => key.remove());
-    const cap = key.firstElementChild as HTMLElement;
-    const label = cap.querySelector("b")!;
-    const BASE = 64;
-    const pos = { x: -200, y: -200, s: 1, r: 0, init: false };
-    let shown = "";
-    let landed = -1;
+    const dot = doc.createElement("div");
+    dot.className = "trav";
+    dot.setAttribute("aria-hidden", "true");
+    doc.body.appendChild(dot);
+    cleanups.push(() => dot.remove());
+    const DOT = 9;
+    const pos = { x: 0, y: 0, w: DOT, h: DOT, init: false };
     let onDock: HTMLElement | null = null;
     const smooth = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
     let raf = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const vh = win.innerHeight;
-      const pts = docks
-        .map((el) => ({ el, r: el.getBoundingClientRect(), k: el.dataset.dock || "" }))
-        .filter((d) => d.r.width > 0);
+      const vw = win.innerWidth;
+      const sy = win.scrollY;
+      const pts = docks.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((d) => d.r.height > 0);
       if (!pts.length) return;
-      // near the bottom of the page the catch line slides down, so the last
-      // socket (in the footer) still gets its key
+      // near the bottom the catch line slides down so the footer still gets it
       const maxY = doc.documentElement.scrollHeight - vh;
-      const A = vh * 0.58 + vh * 0.4 * clamp((win.scrollY - (maxY - vh * 0.6)) / (vh * 0.6));
+      const A = vh * 0.58 + vh * 0.4 * clamp((sy - (maxY - vh * 0.6)) / (vh * 0.6));
       let i = 0;
       pts.forEach((d, n) => {
         if (d.r.top + d.r.height / 2 <= A) i = n;
       });
       const a = pts[i];
       const b = pts[i + 1];
-      const yA = a.r.top + a.r.height / 2;
-      const raw = b ? clamp((vh * 1.02 - (b.r.top + b.r.height / 2)) / (vh * 1.02 - A)) : 0;
+      const cx = (r: DOMRect) => r.left + r.width / 2;
+      const cy = (r: DOMRect) => r.top + r.height / 2;
+      const raw = b ? clamp((vh * 1.02 - cy(b.r)) / (vh * 1.02 - A)) : 0;
       const e = smooth(raw);
+      // when its heading has scrolled away, the dot floats slowly across the
+      // screen until the next heading comes up
       const pad = 110;
-      // once its socket scrolls away, the key drifts across the screen in a
-      // slow figure-eight until the next socket comes up and catches it
-      const vw = win.innerWidth;
-      const sy = win.scrollY;
-      const wx = vw * (0.5 + 0.36 * Math.sin(sy / 900));
-      const wy = vh * (0.42 + 0.14 * Math.sin(sy / 520));
+      const yA = cy(a.r);
       const w = smooth(clamp((pad - yA) / 260));
-      const x0 = a.r.left + a.r.width / 2 + (wx - (a.r.left + a.r.width / 2)) * w;
-      const y0 = clamp(yA, pad, vh - pad) + (wy - clamp(yA, pad, vh - pad)) * w;
-      const x1 = b ? b.r.left + b.r.width / 2 : x0;
-      const y1 = b ? clamp(b.r.top + b.r.height / 2, pad, vh - pad) : y0;
-      const dx = x1 - x0;
-      const dy = y1 - y0;
+      const fx = vw * (0.5 + 0.3 * Math.sin(sy / 1100));
+      const fy = vh * (0.45 + 0.1 * Math.sin(sy / 700));
+      const ax = cx(a.r) + (fx - cx(a.r)) * w;
+      const ay = clamp(yA, pad, vh - pad) + (fy - clamp(yA, pad, vh - pad)) * w;
+      const bx = b ? cx(b.r) : ax;
+      const by = b ? clamp(cy(b.r), pad, vh - pad) : ay;
+      const dx = bx - ax;
+      const dy = by - ay;
       const dist = Math.hypot(dx, dy) || 1;
-      const dir = i % 2 ? 1 : -1;
-      const arc = Math.sin(Math.PI * e) * Math.min(240, dist * 0.45) * dir;
-      const tx = x0 + dx * e + (-dy / dist) * arc;
-      const ty = y0 + dy * e + (dx / dist) * arc;
-      const size = a.r.width + ((b ? b.r.width : a.r.width) - a.r.width) * e;
-      key.classList.toggle("ktrav--free", w > 0.5 && e < 0.5);
-      const ts = (size / BASE) * (1 + Math.sin(Math.PI * e) * 0.35);
-      const tr = e * 360 * dir + w * (1 - e) * Math.sin(sy / 340) * 28;
-      if (!pos.init) Object.assign(pos, { x: tx, y: ty, s: ts, r: tr, init: true });
-      const f = 0.3;
+      const arc = Math.sin(Math.PI * e) * Math.min(120, dist * 0.22) * (i % 2 ? 1 : -1);
+      const tx = ax + dx * e + (-dy / dist) * arc;
+      const ty = ay + dy * e + (dx / dist) * arc;
+      // shape: a thin bar the height of the heading when parked, a dot in flight
+      const bar = Math.max(1 - w, 0) * (1 - Math.sin(Math.PI * e)) ;
+      const src = e < 0.5 ? a.r : (b ? b.r : a.r);
+      const tw = DOT + (Math.max(3, src.width) - DOT) * bar;
+      const th = DOT + (src.height - DOT) * bar;
+      if (!pos.init) Object.assign(pos, { x: tx, y: ty, w: tw, h: th, init: true });
+      const f = 0.18;
       pos.x += (tx - pos.x) * f;
       pos.y += (ty - pos.y) * f;
-      pos.s += (ts - pos.s) * f;
-      pos.r += (tr - pos.r) * f;
-      key.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pos.r.toFixed(1)}deg) scale(${pos.s.toFixed(3)})`;
-      key.style.setProperty("--fly", Math.sin(Math.PI * e).toFixed(3));
-      const next = e < 0.5 || !b ? a.k : b.k;
-      if (next !== shown) {
-        shown = next;
-        label.textContent = next;
-        cap.dataset.k = next;
-      }
-      // the socket the key sits in looks filled; landing presses the key
-      const parked = raw < 0.02 && w < 0.01 && Math.abs(yA - y0) < 1 ? a.el : raw > 0.98 && b ? b.el : null;
+      pos.w += (tw - pos.w) * f;
+      pos.h += (th - pos.h) * f;
+      dot.style.width = pos.w.toFixed(1) + "px";
+      dot.style.height = pos.h.toFixed(1) + "px";
+      dot.style.transform = `translate3d(${(pos.x - pos.w / 2).toFixed(1)}px, ${(pos.y - pos.h / 2).toFixed(1)}px, 0)`;
+      const parked = bar > 0.97 ? (e < 0.5 ? a.el : b!.el) : null;
+      dot.classList.toggle("trav--parked", !!parked);
       if (parked !== onDock) {
         onDock?.classList.remove("dock--on");
         parked?.classList.add("dock--on");
         onDock = parked;
       }
-      const at = parked ? pts.findIndex((d) => d.el === parked) : -1;
-      if (at >= 0 && at !== landed) {
-        landed = at;
-        cap.classList.remove("is-press");
-        void cap.offsetWidth;
-        cap.classList.add("is-press");
-      } else if (at < 0 && raw > 0.1 && raw < 0.9) landed = -1;
     };
     raf = requestAnimationFrame(loop);
     cleanups.push(() => cancelAnimationFrame(raf));

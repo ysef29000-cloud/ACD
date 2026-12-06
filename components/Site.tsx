@@ -49,24 +49,20 @@ function Letters({ text }: { text: string }) {
 }
 
 // Thin + bold two-part headline, words revealed one by one.
-function Head({ thin, bold, as: Tag = "h2", className = "h2", dock }: { thin: string; bold: string; as?: "h2" | "h3"; className?: string; dock?: string }) {
+function Head({ thin, bold, as: Tag = "h2", className = "h2", dock }: { thin: string; bold: string; as?: "h2" | "h3"; className?: string; dock?: boolean }) {
   const n = thin.split(" ").length;
   return (
     <Tag className={className} data-reveal>
       <span className="thin"><Words text={thin} /></span> <b><Words text={bold} from={n} /></b>
-      {dock ? <Dock k={dock} /> : null}
+      {dock ? <Dock /> : null}
     </Tag>
   );
 }
 
-// An empty key socket. The travelling key (lib/motion.ts) flies from socket to
-// socket as the page scrolls and plugs in with the label written here.
-function Dock({ k, className = "" }: { k: string; className?: string }) {
-  return (
-    <span className={`dock ${className}`} data-dock={k} aria-hidden="true" lang="en" dir="ltr">
-      <i>{k}</i>
-    </span>
-  );
+// A spot at the end of a heading where the travelling cursor (lib/motion.ts)
+// parks and blinks, as if the line was just typed.
+function Dock({ className = "" }: { className?: string }) {
+  return <span className={`dock ${className}`} data-dock aria-hidden="true" />;
 }
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -292,6 +288,7 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="hero__stage">
               <div className="hero__word" aria-hidden="true" lang="en" dir="ltr">
                 <Letters text={t.hero.word} />
+                <Dock className="dock--hero" />
                 <i className="select__h select__h--tl" />
                 <i className="select__h select__h--tr" />
                 <i className="select__h select__h--bl" />
@@ -304,7 +301,6 @@ export default function Site({ lang }: { lang: Lang }) {
                     </span>
                   ))}
                 </div>
-                <Dock k="Del" className="dock--hero" />
               </div>
             </div>
 
@@ -352,7 +348,7 @@ export default function Site({ lang }: { lang: Lang }) {
                     <span className="thin">{t.about.q}</span> <b>{t.about.qBold}</b>
                     <br />
                     <span className="thin">{t.about.line2}</span>
-                    <Dock k="Alt" />
+                    <Dock />
                   </h2>
                   <p className="about__body">{t.about.body}</p>
                 </div>
@@ -391,7 +387,7 @@ export default function Site({ lang }: { lang: Lang }) {
               <div className="container method__inner">
                 <div className="method__head">
                   <span className="label"><i>[</i> {t.method.label} <i>]</i></span>
-                  <h2 className="h2"><span className="thin">{t.method.title}</span> <b>{t.method.titleBold}</b><Dock k="Ctrl" /></h2>
+                  <h2 className="h2"><span className="thin">{t.method.title}</span> <b>{t.method.titleBold}</b><Dock /></h2>
                 </div>
                 <div className="method__keys" lang="en" dir="ltr">
                   {t.method.steps.map((s, i) => (
@@ -428,7 +424,7 @@ export default function Site({ lang }: { lang: Lang }) {
               <div className="container services__inner">
                 <div className="services__list">
                   <span className="label"><i>[</i> {t.services.label} <i>]</i></span>
-                  <h2 className="h2"><span className="thin">{t.services.title}</span> <b>{t.services.titleBold}</b><Dock k="Tab" /></h2>
+                  <h2 className="h2"><span className="thin">{t.services.title}</span> <b>{t.services.titleBold}</b><Dock /></h2>
                   <ol className="slist">
                     {t.services.items.map((s, i) => (
                       <li key={s.title} className="srow" data-i={i}>
@@ -462,7 +458,7 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="work__pin">
               <div className="container work__head">
                 <span className="label"><i>[</i> {t.work.label} <i>]</i></span>
-                <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b><Dock k="Shift" /></h2>
+                <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b><Dock /></h2>
                 <p>{t.work.body}</p>
               </div>
               <div className="collage" aria-hidden="true">
@@ -530,7 +526,7 @@ export default function Site({ lang }: { lang: Lang }) {
           <div className="container stories__top">
             <div>
               <Label>{t.stories.label}</Label>
-              <Head thin={t.stories.title} bold={t.stories.titleBold} dock="Space" />
+              <Head thin={t.stories.title} bold={t.stories.titleBold} dock />
               <p className="lead" data-reveal>{t.stories.body}</p>
             </div>
             <div className="stories__img" data-parallax>
@@ -584,7 +580,7 @@ export default function Site({ lang }: { lang: Lang }) {
           <div className="container">
             <div className="results__head">
               <Label>{t.results.label}</Label>
-              <Head thin={t.results.title} bold={t.results.titleBold} dock="F5" />
+              <Head thin={t.results.title} bold={t.results.titleBold} dock />
               <p className="lead" data-reveal>{t.results.body}</p>
             </div>
 
@@ -642,7 +638,7 @@ export default function Site({ lang }: { lang: Lang }) {
           <div className="container team__grid">
             <div>
               <Label>{t.team.label}</Label>
-              <Head thin={t.team.title} bold={t.team.titleBold} dock="Home" />
+              <Head thin={t.team.title} bold={t.team.titleBold} dock />
               <p className="lead" data-reveal>{t.team.body}</p>
               <div className="team__groups">
                 {t.team.groups.map((g, i) => (
@@ -667,7 +663,7 @@ export default function Site({ lang }: { lang: Lang }) {
           <div className="container contact__grid">
             <div className="contact__copy">
               <Label>{t.contact.label}</Label>
-              <Head thin={t.contact.title} bold={t.contact.titleBold} dock="Enter" />
+              <Head thin={t.contact.title} bold={t.contact.titleBold} dock />
               <p className="lead" data-reveal>{t.contact.body}</p>
               <ol className="csteps">
                 {t.contact.steps.map((s, i) => (
@@ -783,8 +779,7 @@ export default function Site({ lang }: { lang: Lang }) {
           })}
           <div className="footer__center">
             <Image src="/brand/acd-logo-on-dark.png" alt="ACD | Alt Ctrl Delete" width={1454} height={905} className="footer__logo" />
-            <p>{t.footer.tagline}</p>
-            <Dock k="End" className="dock--footer" />
+            <p>{t.footer.tagline}<Dock /></p>
           </div>
         </div>
         <div className="container footer__row">
