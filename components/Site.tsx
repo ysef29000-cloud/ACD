@@ -489,11 +489,11 @@ export default function Site({ lang }: { lang: Lang }) {
                 <p>{t.work.body}</p>
               </div>
               <div className="collage" aria-hidden="true">
-                <div className="cp cp--main"><Art name={lead.name} media={{ kind: "reel", ratio: "9/16" }} tone={0} /></div>
-                <div className="cp cp--1"><Art name={lead.name} media={{ kind: "post", ratio: "4/5" }} tone={2} /></div>
-                <div className="cp cp--2"><Art name={lead.name} media={{ kind: "ad", ratio: "1/1" }} tone={1} /></div>
-                <div className="cp cp--3"><Art name={lead.name} media={{ kind: "photo", ratio: "4/5" }} tone={3} /></div>
-                <div className="cp cp--4"><Art name={lead.name} media={{ kind: "brand", ratio: "1/1" }} tone={0} /></div>
+                <div className="cp cp--main"><Art name={lead.name} media={{ kind: "reel", ratio: "9/16", video: "/work/one-rose-clinic.mp4", image: "/work/one-rose-clinic.jpg" }} tone={0} /></div>
+                <div className="cp cp--1"><Art name={lead.name} media={{ kind: "post", ratio: "4/5", image: "/work/one-rose-face.jpg" }} tone={2} /></div>
+                <div className="cp cp--2"><Art name={lead.name} media={{ kind: "ad", ratio: "1/1", image: "/work/one-rose-detail.jpg" }} tone={1} /></div>
+                <div className="cp cp--3"><Art name={lead.name} media={{ kind: "photo", ratio: "4/5", image: "/work/one-rose-closeup.jpg" }} tone={3} /></div>
+                <div className="cp cp--4"><Art name={lead.name} media={{ kind: "brand", ratio: "1/1", image: "/work/one-rose-logo.jpg" }} tone={0} /></div>
                 <div className="cp cp--5 cstat"><b dir="ltr">10</b><span>{t.work.perMonth}</span></div>
                 <div className="cp cp--6 cstat cstat--light"><b dir="ltr">03</b><span>{t.work.platforms}</span></div>
                 <div className="cp cp--7 cstat cstat--red"><b dir="ltr">∞</b><span>{t.work.design}</span></div>
