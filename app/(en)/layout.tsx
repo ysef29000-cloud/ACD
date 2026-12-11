@@ -1,7 +1,7 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/readex-pro";
 import "../globals.css";
-import { metaFor } from "@/lib/meta";
+import { jsonLd, metaFor } from "@/lib/meta";
 
 export { viewport } from "@/lib/meta";
 export const metadata = metaFor("en");
@@ -10,6 +10,7 @@ export default function EnLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd("en")) }} />
         <script
           dangerouslySetInnerHTML={{
             __html:

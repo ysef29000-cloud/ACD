@@ -1,7 +1,7 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/readex-pro";
 import "../globals.css";
-import { metaFor } from "@/lib/meta";
+import { jsonLd, metaFor } from "@/lib/meta";
 
 export { viewport } from "@/lib/meta";
 export const metadata = metaFor("ar");
@@ -10,6 +10,7 @@ export default function ArLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd("ar")) }} />
         <script
           dangerouslySetInnerHTML={{
             __html:
