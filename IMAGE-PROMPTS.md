@@ -3,6 +3,13 @@
 The site is black and white, with red used sparingly as an accent. Every photo slot is shown in
 black and white on the site (a grayscale filter is applied), so generate the images in black and white.
 
+## Current files (temporary)
+
+`about-bg`, `cairo-1..4` and `studio` in `public/img/` are Pinterest references graded to the site's
+black-and-white mood (grayscale, soft contrast curve, vignette, film grain; brand signs blurred).
+They show the look we want. Before launch, replace each with our own photo or a generated version
+made from the same reference, because the originals belong to other people.
+
 ## Where the files go
 
 Save each file as `public/img/<id>.jpg` using the id below (`.webp`, `.png` and `.jpeg` also work;
