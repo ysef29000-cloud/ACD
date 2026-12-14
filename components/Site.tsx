@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { contact, dict, type Lang } from "@/lib/content";
-import { bySlug, categories, clients, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
+import { bySlug, categories, clients, usedCategories, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
 import Art from "./Art";
 import Slot from "./Slot";
 import { ArrowIcon } from "./Icons";
@@ -248,7 +248,7 @@ export default function Site({ lang }: { lang: Lang }) {
   const home = lang === "en" ? "/" : "/ar";
   const other = lang === "en" ? "/ar" : "/";
   const dimCount = t.hero.titleDim.split(" ").length;
-  const story = projects.filter((p) => !p.sample);
+  const story = projects.filter((p) => !p.sample && !!p.cover.video);
   const lead = bySlug("one-rose-clinic");
   const b = t.contact.brief;
   const year = new Date().getFullYear();
@@ -512,7 +512,7 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="allwork__head">
               <Head thin={t.work.allTitle} bold={t.work.allBold} as="h3" className="h3" />
               <div className="filters" role="toolbar">
-                {categories.map((c, i) => (
+                {usedCategories.map((c, i) => (
                   <button key={c.key} className={`filter ${i === 0 ? "is-active" : ""}`} data-filter={c.key} type="button">
                     {c.label[lang]}
                     <sup dir="ltr">{c.key === "all" ? projects.length : projects.filter((p) => p.category === c.key).length}</sup>
