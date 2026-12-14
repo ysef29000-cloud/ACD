@@ -218,6 +218,27 @@ export function initSite(doc: Document = document): () => void {
   };
   let lastY = win.scrollY;
   let velocity = 0;
+
+  // Loops that only matter while something moves go to sleep when the page is
+  // still, and any scroll, pointer move or resize wakes them again.
+  let lastActive = performance.now();
+  const sleepers = new Set<() => void>();
+  const wake = () => {
+    lastActive = performance.now();
+    if (!sleepers.size) return;
+    const list = Array.from(sleepers);
+    sleepers.clear();
+    list.forEach((fn) => fn());
+  };
+  const idle = () => performance.now() - lastActive > 1500;
+  on("scroll", wake, { passive: true });
+  on("pointermove", wake, { passive: true });
+  on("touchmove", wake, { passive: true });
+  on("resize", wake);
+  // layout can still move with nobody touching the page (fonts, intro, images)
+  const bodyRO = new ResizeObserver(() => wake());
+  bodyRO.observe(doc.body);
+  cleanups.push(() => bodyRO.disconnect());
   let ticking = false;
 
   const themeAt = (y: number, x = win.innerWidth / 2) => {
@@ -332,15 +353,25 @@ export function initSite(doc: Document = document): () => void {
     let raf = 0;
     let speed = 1;
     let dir = 1;
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const loop = () => {
       if (Math.abs(velocity) > 0.5) dir = velocity > 0 ? 1 : -1;
       const target = dir * (1 + Math.min(6, Math.abs(velocity) * 0.18));
       speed += (target - speed) * 0.08;
       velocity *= 0.9;
+      if (Math.abs(target - speed) < 0.01 && idle()) {
+        speed = target;
+        tracks.forEach((t) => t.getAnimations().forEach((a) => (a.playbackRate = speed)));
+        raf = 0;
+        sleepers.add(start);
+        return;
+      }
       tracks.forEach((t) => t.getAnimations().forEach((a) => (a.playbackRate = speed)));
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    start();
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
@@ -379,7 +410,20 @@ export function initSite(doc: Document = document): () => void {
     }
 
     let raf = 0;
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const loop = () => {
+      const still =
+        Math.abs(mouse.tx - mouse.x) < 0.001 &&
+        Math.abs(mouse.ty - mouse.y) < 0.001 &&
+        Math.abs(cur.tx - cur.x) < 0.3 &&
+        Math.abs(cur.ty - cur.y) < 0.3;
+      if (still && idle()) {
+        raf = 0;
+        sleepers.add(start);
+        return;
+      }
       mouse.x += (mouse.tx - mouse.x) * 0.06;
       mouse.y += (mouse.ty - mouse.y) * 0.06;
       tilted.forEach((h) => {
@@ -393,7 +437,7 @@ export function initSite(doc: Document = document): () => void {
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    start();
     cleanups.push(() => cancelAnimationFrame(raf));
   }
 
@@ -453,7 +497,24 @@ export function initSite(doc: Document = document): () => void {
     build();
     setPhase();
     on("resize", build);
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    let raf = 0;
+    let last = 0;
+    const loop = (time: number) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      if (time - last > 2600) {
+        last = time;
+        setPhase();
+      }
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !reduced && !raf) raf = requestAnimationFrame(loop);
+    });
     io.observe(cv);
     cleanups.push(() => io.disconnect());
     if (reduced) {
@@ -461,19 +522,6 @@ export function initSite(doc: Document = document): () => void {
       vals = targets.slice();
       return draw();
     }
-    let raf = 0;
-    let last = 0;
-    const loop = (time: number) => {
-      if (visible) {
-        if (time - last > 2600) {
-          last = time;
-          setPhase();
-        }
-        draw();
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
     cleanups.push(() => cancelAnimationFrame(raf));
   });
 
@@ -648,24 +696,36 @@ export function initSite(doc: Document = document): () => void {
       });
     });
 
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 });
-    io.observe(viewer);
-    cleanups.push(() => io.disconnect());
     show(0, 0);
-    if (reduced) return;
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = now - last;
+      const dt = Math.min(100, now - last);
       last = now;
-      if (visible && !paused && !doc.hidden) {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      if (!paused && !doc.hidden) {
         elapsed += dt;
         if (elapsed >= DUR) next();
         else paint(elapsed / DUR);
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !reduced && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(loop);
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(viewer);
+    cleanups.push(() => io.disconnect());
+    if (reduced) return;
     cleanups.push(() => cancelAnimationFrame(raf));
   });
 
@@ -775,6 +835,9 @@ export function initSite(doc: Document = document): () => void {
     let onDock: HTMLElement | null = null;
     const smooth = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
     let raf = 0;
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const vh = win.innerHeight;
@@ -832,6 +895,18 @@ export function initSite(doc: Document = document): () => void {
       const th = (ah + (bh - ah) * e) * (1 - fly) + DOT * fly;
       if (!pos.init) Object.assign(pos, { x: tx, y: ty, w: tw, h: th, init: true });
       const f = 0.2;
+      if (
+        idle() &&
+        Math.abs(tx - pos.x) < 0.2 &&
+        Math.abs(ty - pos.y) < 0.2 &&
+        Math.abs(tw - pos.w) < 0.2 &&
+        Math.abs(th - pos.h) < 0.2
+      ) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        sleepers.add(start);
+        return;
+      }
       pos.x += (tx - pos.x) * f;
       pos.y += (ty - pos.y) * f;
       pos.w += (tw - pos.w) * f;
@@ -848,8 +923,41 @@ export function initSite(doc: Document = document): () => void {
         onDock = parked;
       }
     };
-    raf = requestAnimationFrame(loop);
+    start();
     cleanups.push(() => cancelAnimationFrame(raf));
+  }
+
+  /* ---------- CSS loops pause in sections that are off screen ---------- */
+  const zoneIO = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle("is-off", !e.isIntersecting)),
+    { rootMargin: "120px 0px" }
+  );
+  doc.querySelectorAll<HTMLElement>("main section, section, footer").forEach((el) => zoneIO.observe(el));
+  cleanups.push(() => zoneIO.disconnect());
+
+  /* ---------- looping videos: only play while on screen ---------- */
+  const autoVids = Array.from(doc.querySelectorAll<HTMLVideoElement>("video[data-autoplay]"));
+  if (autoVids.length) {
+    const autoIO = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const vid = e.target as HTMLVideoElement;
+          if (e.isIntersecting) onScreen.add(vid);
+          else onScreen.delete(vid);
+          if (e.isIntersecting && !reduced && !doc.hidden) vid.play().catch(() => {});
+          else vid.pause();
+        }),
+      { threshold: 0.15 }
+    );
+    const onScreen = new Set<HTMLVideoElement>();
+    autoVids.forEach((vid) => autoIO.observe(vid));
+    const onVis = () =>
+      onScreen.forEach((vid) => (doc.hidden || reduced ? vid.pause() : vid.play().catch(() => {})));
+    doc.addEventListener("visibilitychange", onVis);
+    cleanups.push(() => {
+      autoIO.disconnect();
+      doc.removeEventListener("visibilitychange", onVis);
+    });
   }
 
   /* ---------- real reels: play while on screen, tap the speaker for sound ---------- */

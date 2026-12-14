@@ -4052,3 +4052,9 @@ html.menu-open .trav {
 .scard--empty .art {
   opacity: 0.55;
 }
+
+/* sections off screen stop their looping animations (saves CPU and battery) */
+.is-off,
+.is-off * {
+  animation-play-state: paused !important;
+}

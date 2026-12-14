@@ -25,7 +25,7 @@ export default function Slot({
   if (file?.video) {
     return (
       <div className={cls} style={style}>
-        <video className="slot__media" src={file.src} muted loop playsInline autoPlay preload="metadata" />
+        <video className="slot__media" src={file.src} muted loop playsInline preload="none" data-autoplay />
       </div>
     );
   }
