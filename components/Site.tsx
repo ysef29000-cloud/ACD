@@ -535,6 +535,12 @@ export default function Site({ lang }: { lang: Lang }) {
                   </div>
                 </article>
               ))}
+              {[0, 1].map((k) => (
+                <a key={k} href="#contact" className="pfill" data-fill aria-label={t.work.yourTitle}>
+                  <span className="pfill__plus" aria-hidden="true">+</span>
+                  <b>{t.work.yourTitle}</b>
+                </a>
+              ))}
             </div>
             <a href="#contact" className="yourbrand" data-reveal>
               <span className="yourbrand__plus" aria-hidden="true">+</span>

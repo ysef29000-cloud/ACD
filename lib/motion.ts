@@ -579,6 +579,52 @@ export function initSite(doc: Document = document): () => void {
   doc.querySelectorAll<HTMLElement>("[data-pixel]").forEach((el) => pixelIO.observe(el));
   cleanups.push(() => pixelIO.disconnect());
 
+  /* ---------- work grid: masonry without gaps ---------- */
+  // The grid has 2px rows. Each card goes, in order, into the column that is
+  // shortest so far and spans its own height; whatever space is left at the
+  // bottom of a short column becomes a "your brand here" tile.
+  doc.querySelectorAll<HTMLElement>(".grid").forEach((grid) => {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>(".pcard"));
+    const fills = Array.from(grid.querySelectorAll<HTMLElement>("[data-fill]"));
+    let busy = false;
+    const fit = () => {
+      if (busy) return;
+      busy = true;
+      const cs = getComputedStyle(grid);
+      const gap = parseFloat(cs.getPropertyValue("--gap")) || 24;
+      const n = Math.max(1, cs.gridTemplateColumns.split(" ").filter(Boolean).length);
+      const h = new Array(n).fill(0);
+      cards.forEach((c) => {
+        if (c.classList.contains("is-hidden")) return;
+        const span = Math.ceil((c.offsetHeight + gap) / 2);
+        const col = h.indexOf(Math.min(...h));
+        c.style.gridColumn = String(col + 1);
+        c.style.gridRow = `${h[col] + 1} / span ${span}`;
+        h[col] += span;
+      });
+      const top = Math.max(...h);
+      const short = h
+        .map((v, col) => ({ col, rows: top - v }))
+        .filter((x) => x.rows * 2 - gap > 100)
+        .sort((a, b) => b.rows - a.rows);
+      fills.forEach((f, i) => {
+        const x = short[i];
+        f.classList.toggle("is-on", !!x);
+        if (!x) return;
+        f.style.gridColumn = String(x.col + 1);
+        f.style.gridRow = `${h[x.col] + 1} / span ${x.rows}`;
+      });
+      // the big "your brand" banner under the grid is not needed when a tile shows it
+      grid.parentElement?.classList.toggle("has-fill", short.length > 0);
+      busy = false;
+    };
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    cards.forEach((c) => ro.observe(c));
+    ro.observe(grid);
+    cleanups.push(() => ro.disconnect());
+    fit();
+  });
+
   /* ---------- project filters ---------- */
   doc.querySelectorAll<HTMLElement>(".allwork").forEach((box) => {
     const buttons = Array.from(box.querySelectorAll<HTMLButtonElement>("[data-filter]"));

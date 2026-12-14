@@ -2182,13 +2182,57 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
 }
 
 .grid {
-  columns: 3 300px;
+  --gap: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 2px;
+  grid-auto-flow: row dense;
   column-gap: 24px;
 }
 
+/* each card spans as many 2px rows as it is tall (set in lib/motion.ts) */
 .pcard {
-  break-inside: avoid;
-  margin-bottom: 28px;
+  align-self: start;
+}
+
+.pfill {
+  display: none;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: var(--gap);
+  border: 1.5px dashed #cfcfcf;
+  border-radius: 18px;
+  color: var(--ink);
+  text-align: center;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.pfill.is-on {
+  display: flex;
+}
+
+.has-fill > .yourbrand {
+  display: none;
+}
+
+.pfill:hover {
+  border-color: var(--red);
+  background: rgba(191, 0, 10, 0.03);
+}
+
+.pfill__plus {
+  color: var(--red);
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.pfill b {
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .pcard.is-hidden {
@@ -3851,12 +3895,15 @@ html[lang="ar"] .wm {
     padding: 6px;
   }
   .grid {
-    column-width: auto;
-    column-count: 2;
+    --gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 12px;
   }
-  .pcard {
-    margin-bottom: 20px;
+  .pfill {
+    border-radius: 12px;
+  }
+  .pfill b {
+    font-size: 14px;
   }
   .pcard__media,
   .pcard__media .art {
@@ -4051,6 +4098,12 @@ html.menu-open .trav {
 .pcard--empty .art,
 .scard--empty .art {
   opacity: 0.55;
+}
+
+@media (min-width: 601px) and (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* sections off screen stop their looping animations (saves CPU and battery) */
