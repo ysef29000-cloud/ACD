@@ -150,17 +150,6 @@ export const projects: Project[] = [
     cover: { kind: "reel", ratio: "9/16", video: "/work/restart-village.mp4", image: "/work/restart-village.jpg" },
   },
   {
-    slug: "elak",
-    name: "ELAK",
-    sector: { en: "Restaurants", ar: "مطاعم" },
-    category: "social",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 0,
-    cover: { kind: "post", ratio: "4/5", image: "/work/design/elak.jpg" },
-  },
-  {
     slug: "limousine",
     name: "Limousine",
     sector: { en: "Car rental", ar: "تأجير سيارات" },
@@ -170,17 +159,6 @@ export const projects: Project[] = [
     sample: false,
     tone: 2,
     cover: { kind: "post", ratio: "4/5", image: "/work/design/limousine.jpg" },
-  },
-  {
-    slug: "y-store",
-    name: "Y-Store",
-    sector: { en: "Electronics", ar: "إلكترونيات" },
-    category: "ads",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 2,
-    cover: { kind: "ad", ratio: "4/5", image: "/work/design/y-store.jpg" },
   },
   {
     slug: "vortex",
@@ -215,33 +193,24 @@ export const projects: Project[] = [
     tone: 2,
     cover: { kind: "ad", ratio: "4/5", image: "/work/design/super-clean.jpg" },
   },
-  {
-    slug: "sayad-auto",
-    name: "Sayad Auto",
-    sector: { en: "Automotive", ar: "سيارات" },
-    category: "ads",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 1,
-    cover: { kind: "ad", ratio: "4/5", image: "/work/design/sayad-auto.jpg" },
-  },
-  {
-    slug: "kamal-wahba",
-    name: "Kamal Wahba Salon",
-    sector: { en: "Men's grooming", ar: "صالون رجالي" },
-    category: "ads",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 1,
-    cover: { kind: "ad", ratio: "4/5", image: "/work/design/kamal-wahba.jpg" },
-  },
 ];
 
 export const usedCategories = categories.filter(
   (c) => c.key === "all" || projects.some((p) => p.category === c.key)
 );
+
+// Work grid order: videos and designs take turns so neither bunches up in
+// one column of the masonry grid.
+export const mixedProjects = (() => {
+  const vids = projects.filter((p) => p.cover.video);
+  const rest = projects.filter((p) => !p.cover.video);
+  const out: Project[] = [];
+  for (let i = 0; i < Math.max(vids.length, rest.length); i++) {
+    if (vids[i]) out.push(vids[i]);
+    if (rest[i]) out.push(rest[i]);
+  }
+  return out;
+})();
 
 // Real reels made by the ACD team. Files live in /public/work/
 // (540x960 MP4 + a JPG cover). Order: strongest edits first.
@@ -266,14 +235,10 @@ export const clients: { name: string; logo?: string; style: 0 | 1 | 2 | 3 }[] = 
   { name: "Othaim", style: 3 },
   { name: "Restart Village", style: 1 },
   { name: "RiseUp", style: 2 },
-  { name: "ELAK", style: 0 },
   { name: "Limousine", style: 3 },
-  { name: "Y-Store", style: 1 },
   { name: "Vortex Medical", style: 2 },
   { name: "Original Events", style: 0 },
   { name: "Super Clean", style: 3 },
-  { name: "Sayad Auto", style: 1 },
-  { name: "Kamal Wahba", style: 2 },
 ];
 
 // Name to show: empty slots read "Coming soon".

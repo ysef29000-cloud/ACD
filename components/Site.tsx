@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { contact, dict, type Lang } from "@/lib/content";
-import { bySlug, categories, clients, usedCategories, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
+import { bySlug, categories, clients, mixedProjects, usedCategories, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
 import Art from "./Art";
 import Slot from "./Slot";
 import { ArrowIcon } from "./Icons";
@@ -515,13 +515,12 @@ export default function Site({ lang }: { lang: Lang }) {
                 {usedCategories.map((c, i) => (
                   <button key={c.key} className={`filter ${i === 0 ? "is-active" : ""}`} data-filter={c.key} type="button">
                     {c.label[lang]}
-                    <sup dir="ltr">{c.key === "all" ? projects.length : projects.filter((p) => p.category === c.key).length}</sup>
                   </button>
                 ))}
               </div>
             </div>
             <div className="grid">
-              {projects.map((p, i) => (
+              {mixedProjects.map((p, i) => (
                 <article key={p.slug} className={`pcard ${p.sample ? "pcard--empty" : ""}`} data-cat={p.category} data-reveal style={v({ "--d": i % 3 })}>
                   <div className="pcard__media">
                     <Art name={p.name} media={p.cover} tone={p.tone} />
