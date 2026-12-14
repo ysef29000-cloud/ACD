@@ -1521,6 +1521,17 @@ html[lang="ar"] .about__q {
 .cairo__img--4 { grid-column: 5 / 9; grid-row: 3; margin-top: 70px; }
 .cairo__item--2 { grid-column: 9 / 13; grid-row: 3; align-self: end; }
 
+.cairo__grid { counter-reset: cairo; }
+.cairo__item { counter-increment: cairo; }
+.cairo__item h3::before {
+  content: "0" counter(cairo);
+  display: block;
+  margin-bottom: 10px;
+  font: 600 12px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.18em;
+  color: var(--red-2);
+}
+
 .cairo__item h3 {
   margin: 0 0 8px;
   font-size: clamp(22px, 2vw, 28px);
@@ -4110,4 +4121,37 @@ html.menu-open .trav {
 .is-off,
 .is-off * {
   animation-play-state: paused !important;
+}
+
+/* Cairo collage on phones: layered, staggered, every gap planned */
+@media (max-width: 600px) {
+  .cairo__head { margin-bottom: 34px; }
+  .cairo__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 0;
+  }
+  .cairo__img--1 { grid-column: 1 / 5; grid-row: 1; aspect-ratio: 4 / 3 !important; }
+  .cairo__img--2 {
+    grid-column: 3 / 7; grid-row: 2;
+    aspect-ratio: 4 / 5 !important;
+    margin-top: -22%;
+    z-index: 1;
+    box-shadow: 0 0 0 6px var(--black);
+  }
+  .cairo__item--1 {
+    grid-column: 1 / 7; grid-row: 3;
+    margin-top: 34px; padding-top: 18px;
+    border-top: 1px solid var(--d-line);
+  }
+  .cairo__img--3 { grid-column: 1 / 4; grid-row: 4; aspect-ratio: 3 / 4 !important; margin-top: 34px; }
+  .cairo__img--4 { grid-column: 4 / 7; grid-row: 4; aspect-ratio: 3 / 4 !important; margin-top: 82px; }
+  .cairo__item--2 {
+    grid-column: 1 / 7; grid-row: 5;
+    margin-top: 34px; padding-top: 18px;
+    border-top: 1px solid var(--d-line);
+  }
+  .cairo__item h3 { font-size: 24px; }
+  .cairo__item p { font-size: 16px; line-height: 1.6; }
+  .cairo__img .slot__media { object-fit: cover; }
 }

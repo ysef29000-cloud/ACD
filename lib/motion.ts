@@ -552,7 +552,7 @@ export function initSite(doc: Document = document): () => void {
           const sh = h / s;
           const sx = (iw - sw) / 2;
           const sy = (ih - sh) / 2;
-          const blocks = [40, 26, 16, 10, 6, 3];
+          const blocks = [32, 16, 8, 4];
           let i = 0;
           const step = () => {
             if (i >= blocks.length) {
@@ -567,15 +567,28 @@ export function initSite(doc: Document = document): () => void {
             ctx.imageSmoothingEnabled = false;
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, 0, 0, w, h);
-            win.setTimeout(step, 90);
+            win.setTimeout(step, 70);
           };
           step();
         };
         if (img.complete && img.naturalWidth) run();
         else img.addEventListener("load", run, { once: true });
       }),
-    { threshold: 0.35 }
+    { threshold: 0.15 }
   );
+  // start downloading reveal photos well before they scroll in
+  const preIO = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        preIO.unobserve(e.target);
+        const img = e.target.querySelector("img");
+        if (img) img.loading = "eager";
+      }),
+    { rootMargin: "1200px 0px" }
+  );
+  doc.querySelectorAll<HTMLElement>("[data-pixel]").forEach((el) => preIO.observe(el));
+  cleanups.push(() => preIO.disconnect());
   doc.querySelectorAll<HTMLElement>("[data-pixel]").forEach((el) => pixelIO.observe(el));
   cleanups.push(() => pixelIO.disconnect());
 
