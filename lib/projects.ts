@@ -216,28 +216,6 @@ export const projects: Project[] = [
     cover: { kind: "post", ratio: "4/5", image: "/work/design/limousine.jpg" },
   },
   {
-    slug: "vortex",
-    name: "Vortex Medical",
-    sector: { en: "Home healthcare", ar: "رعاية صحية منزلية" },
-    category: "social",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 2,
-    cover: { kind: "post", ratio: "4/5", image: "/work/design/vortex.jpg" },
-  },
-  {
-    slug: "original-events",
-    name: "Original Events",
-    sector: { en: "Events", ar: "إيفنتات" },
-    category: "social",
-    year: "",
-    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
-    sample: false,
-    tone: 1,
-    cover: { kind: "post", ratio: "4/5", image: "/work/design/original-events.jpg" },
-  },
-  {
     slug: "super-clean",
     name: "Super Clean",
     sector: { en: "Cleaning services", ar: "خدمات تنظيف" },
@@ -291,8 +269,6 @@ export const clients: { name: string; logo?: string; style: 0 | 1 | 2 | 3 }[] = 
   { name: "Restart Village", style: 1 },
   { name: "RiseUp", style: 2 },
   { name: "Limousine", style: 3 },
-  { name: "Vortex Medical", style: 2 },
-  { name: "Original Events", style: 0 },
   { name: "Super Clean", style: 3 },
 ];
 
