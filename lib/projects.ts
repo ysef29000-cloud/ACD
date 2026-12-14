@@ -226,6 +226,39 @@ export const projects: Project[] = [
     tone: 2,
     cover: { kind: "ad", ratio: "4/5", image: "/work/design/super-clean.jpg" },
   },
+  {
+    slug: "mor-cosmetics",
+    name: "MOR Cosmetics",
+    sector: { en: "Beauty & fragrance", ar: "تجميل وعطور" },
+    category: "ads",
+    year: "",
+    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
+    sample: false,
+    tone: 1,
+    cover: { kind: "ad", ratio: "4/5", image: "/work/design/mor-cosmetics.jpg" },
+  },
+  {
+    slug: "rivada",
+    name: "Rivada × ALSA'A Plaza",
+    sector: { en: "Real estate", ar: "عقارات" },
+    category: "ads",
+    year: "",
+    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
+    sample: false,
+    tone: 3,
+    cover: { kind: "ad", ratio: "4/5", image: "/work/design/rivada.jpg" },
+  },
+  {
+    slug: "ortho-clinic",
+    name: "Orthodontics Clinic",
+    sector: { en: "Dental care", ar: "عيادة أسنان" },
+    category: "social",
+    year: "",
+    status: { en: "Idea to delivery", ar: "من الفكرة للتسليم" },
+    sample: false,
+    tone: 0,
+    cover: { kind: "post", ratio: "4/5", image: "/work/design/ortho-clinic.jpg" },
+  },
 ];
 
 export const usedCategories = categories.filter(
@@ -270,6 +303,8 @@ export const clients: { name: string; logo?: string; style: 0 | 1 | 2 | 3 }[] = 
   { name: "RiseUp", style: 2 },
   { name: "Limousine", style: 3 },
   { name: "Super Clean", style: 3 },
+  { name: "MOR Cosmetics", style: 0 },
+  { name: "Rivada", style: 1 },
 ];
 
 // Name to show: empty slots read "Coming soon".
