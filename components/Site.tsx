@@ -248,7 +248,7 @@ export default function Site({ lang }: { lang: Lang }) {
   const home = lang === "en" ? "/" : "/ar";
   const other = lang === "en" ? "/ar" : "/";
   const dimCount = t.hero.titleDim.split(" ").length;
-  const story = [...projects.filter((p) => !p.sample), ...projects.filter((p) => p.sample).slice(0, 3)];
+  const story = projects.filter((p) => !p.sample);
   const lead = bySlug("one-rose-clinic");
   const b = t.contact.brief;
   const year = new Date().getFullYear();
