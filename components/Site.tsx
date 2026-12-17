@@ -170,6 +170,15 @@ function Ring({ count }: { count: number }) {
   );
 }
 
+/* ---------- work collage: one idea, every format ---------- */
+const collage: { name: string; kind: { en: string; ar: string }; media: Project["cover"]; main?: boolean }[] = [
+  { name: "Rivada", kind: { en: "Ad", ar: "إعلان" }, media: { kind: "ad", ratio: "4/5", image: "/work/design/rivada.jpg" } },
+  { name: "MOR Cosmetics", kind: { en: "Post", ar: "منشور" }, media: { kind: "post", ratio: "4/5", image: "/work/design/mor-cosmetics.jpg" } },
+  { name: "EGOIR", kind: { en: "Reel", ar: "ريل" }, media: { kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" }, main: true },
+  { name: "BGT Auto", kind: { en: "Event", ar: "فعالية" }, media: { kind: "photo", ratio: "4/5", image: "/work/bgt-vw-launch.jpg" } },
+  { name: "Super Clean", kind: { en: "Ad", ar: "إعلان" }, media: { kind: "ad", ratio: "4/5", image: "/work/design/super-clean.jpg" } },
+];
+
 /* ---------- story card for one project ---------- */
 
 function storySlides(p: Project) {
@@ -249,6 +258,8 @@ export default function Site({ lang }: { lang: Lang }) {
   const other = lang === "en" ? "/ar" : "/";
   const dimCount = t.hero.titleDim.split(" ").length;
   const logoClients = clients.filter((c) => !!c.logo);
+  // the footer orbit shows only the best-known names, so it stays calm
+  const footerClients = clients.slice(0, 10);
   const story = projects.filter((p) => !p.sample && !!p.cover.video);
   const b = t.contact.brief;
   const year = new Date().getFullYear();
@@ -489,19 +500,17 @@ export default function Site({ lang }: { lang: Lang }) {
                 <p>{t.work.body}</p>
               </div>
               <div className="collage" aria-hidden="true">
-                <div className="cp cp--main"><Art name="EGOIR" media={{ kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" }} tone={0} /></div>
-                <div className="cp cp--1"><Art name="MOR Cosmetics" media={{ kind: "post", ratio: "4/5", image: "/work/design/mor-cosmetics.jpg" }} tone={2} /></div>
-                <div className="cp cp--2"><Art name="Super Clean" media={{ kind: "ad", ratio: "1/1", image: "/work/design/super-clean.jpg" }} tone={1} /></div>
-                <div className="cp cp--3"><Art name="BGT Auto" media={{ kind: "photo", ratio: "4/5", image: "/work/bgt-vw-launch.jpg" }} tone={3} /></div>
-                <div className="cp cp--4"><Art name="One Rose Clinic" media={{ kind: "brand", ratio: "1/1", image: "/work/one-rose-logo.jpg" }} tone={0} /></div>
-                <div className="cp cp--5 cstat"><b dir="ltr">10</b><span>{t.work.perMonth}</span></div>
-                <div className="cp cp--6 cstat cstat--light"><b dir="ltr">03</b><span>{t.work.platforms}</span></div>
-                <div className="cp cp--7 cstat cstat--red"><b dir="ltr">∞</b><span>{t.work.design}</span></div>
+                {collage.map((c, i) => (
+                  <figure key={c.name} className={`cp cp--${c.main ? "main" : i + 1}`}>
+                    <Art name={c.name} media={c.media} tone={0} showRatio={false} />
+                    <figcaption><b>{c.kind[lang]}</b> <span lang="en" dir="ltr">{c.name}</span></figcaption>
+                  </figure>
+                ))}
               </div>
               <div className="container work__caption">
                 <div>
                   <b>{t.work.collageTitle}</b>
-                  <span lang="en" dir="ltr">EGOIR · MOR Cosmetics · Super Clean · BGT Auto · One Rose Clinic</span>
+                  <span lang="en" dir="ltr">{collage.map((c) => c.name).join(" · ")}</span>
                 </div>
                 <a href="#stories" className="link">{t.work.seeStories} <ArrowIcon /></a>
               </div>
@@ -780,8 +789,8 @@ export default function Site({ lang }: { lang: Lang }) {
       {/* ---------- footer: the logo with client names orbiting it ---------- */}
       <footer className="footer" data-theme="dark">
         <div className="footer__cloud" data-mouse>
-          {clients.map((c, i) => {
-            const a = (i / clients.length) * Math.PI * 2 - Math.PI / 2;
+          {footerClients.map((c, i) => {
+            const a = (i / footerClients.length) * Math.PI * 2 - Math.PI / 2;
             return (
               <span
                 key={c.name}

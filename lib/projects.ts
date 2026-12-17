@@ -306,7 +306,7 @@ export const clients: { name: string; logo?: string; h?: number; style: 0 | 1 | 
   { name: "Mastercard", logo: "/clients/mark/mastercard.png", h: 20, style: 3 },
   { name: "TikTok", logo: "/clients/mark/tiktok.png", h: 34, style: 2 },
   { name: "Madinet Masr", logo: "/clients/mark/madinet-masr.png", h: 63, style: 0 },
-  { name: "Elsewedy Electric", logo: "/clients/mark/elsewedy.png", h: 45, style: 2 },
+  { name: "Elsewedy Electric", logo: "/clients/mark/elsewedy.png", h: 45, style: 0 },
   { name: "FOGG", logo: "/clients/mark/fogg.png", h: 49, style: 0 },
   { name: "RiseUp Summit", logo: "/clients/mark/riseup-summit.png", h: 48, style: 1 },
   { name: "BGT Auto", logo: "/clients/mark/bgt-auto.png", h: 52, style: 2 },

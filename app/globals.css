@@ -2046,79 +2046,70 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
 }
 
 .collage {
-  position: relative;
   flex: 1;
-  width: min(1180px, 92vw);
-  margin: 14px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.6vw, 24px);
+  width: min(1320px, 94vw);
+  margin: 10px auto 0;
 }
 
+/* side pieces glide in from their side, in order; the reel sits in the middle */
 .cp {
   --s: clamp(0, calc((var(--q, 0) - var(--at, 0)) * 4), 1);
-  position: absolute;
-  height: var(--h);
+  margin: 0;
+  flex: none;
+  height: min(34vh, 21vw);
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
   opacity: var(--s);
-  transform: translate(calc((1 - var(--s)) * var(--fx, 0px)), calc((1 - var(--s)) * var(--fy, 0px)))
-    rotate(calc((1 - var(--s)) * var(--fr, 0deg) + var(--r, 0deg)));
+  transform: translateX(calc((1 - var(--s)) * var(--fx, 0px)));
   will-change: transform;
 }
 
 .cp .art {
+  flex: 1;
   width: 100%;
-  height: 100%;
-  border-radius: 16px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.16);
+  min-height: 0;
+  border-radius: 14px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.12);
 }
+
+.cp figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding-top: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cp figcaption b {
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cp figcaption span {
+  color: var(--muted);
+}
+
+.cp--1 { --at: 0.22; --fx: -24vw; }
+.cp--2 { --at: 0.14; --fx: -14vw; }
+.cp--4 { --at: 0.14; --fx: 14vw; }
+.cp--5 { --at: 0.22; --fx: 24vw; }
 
 .cp--main {
   --m: clamp(0, calc(var(--q, 0) * 3.2), 1);
-  --h: 50vh;
-  left: 50%;
-  top: 50%;
-  z-index: 3;
+  height: min(58vh, 40vw);
   aspect-ratio: 9 / 16;
+  z-index: 2;
   opacity: 1;
-  transform: translate(calc(-50% - var(--m) * 9vw), calc(-50% + (1 - var(--m)) * 6vh)) scale(calc(1.25 - var(--m) * 0.25));
-}
-
-.cp--1 { --h: 30vh; --at: 0.16; --fx: -50vw; --fy: -20vh; --fr: -18deg; --r: -4deg; aspect-ratio: 4 / 5; left: 2%; top: 2%; }
-.cp--2 { --h: 24vh; --at: 0.22; --fx: -50vw; --fy: 30vh; --fr: 14deg; --r: 3deg; aspect-ratio: 1; left: 8%; top: 58%; }
-.cp--3 { --h: 34vh; --at: 0.28; --fx: 50vw; --fy: -30vh; --fr: 16deg; --r: 3deg; aspect-ratio: 4 / 5; left: 57%; top: 0; }
-.cp--4 { --h: 24vh; --at: 0.34; --fx: 50vw; --fy: 30vh; --fr: -14deg; --r: -3deg; aspect-ratio: 1; left: 80%; top: 50%; }
-.cp--5 { --at: 0.4; --fy: 50vh; --fr: 8deg; --r: -2deg; left: 55%; top: 66%; }
-.cp--6 { --at: 0.46; --fx: 30vw; --fy: -40vh; --fr: -8deg; --r: 4deg; left: 83%; top: 8%; }
-.cp--7 { --at: 0.52; --fx: -20vw; --fy: 50vh; --fr: 10deg; --r: -5deg; left: 30%; top: 78%; z-index: 4; }
-
-.cstat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 18px 24px;
-  border-radius: 18px;
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
-}
-
-.cstat b {
-  font-size: clamp(34px, 3.4vw, 54px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.cstat span {
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0.75;
-}
-
-.cstat--light {
-  background: #fff;
-  color: var(--ink);
-}
-
-.cstat--red {
-  background: var(--red);
+  transform: scale(calc(1.18 - var(--m) * 0.18));
 }
 
 .work__caption {
@@ -3839,22 +3830,39 @@ html[lang="ar"] .wm {
   .collage {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    align-items: stretch;
+    gap: 22px 12px;
     width: auto;
     margin: 30px var(--gutter) 0;
   }
   .cp,
   .cp--main {
-    position: relative;
     min-width: 0;
-    left: auto;
-    top: auto;
+    width: auto;
     height: auto;
+    aspect-ratio: auto;
     opacity: 1;
     transform: none;
   }
+  .cp .art {
+    flex: none;
+    aspect-ratio: 4 / 5;
+  }
+  /* reel on the left over two rows, two pieces beside it, two below */
   .cp--main {
-    grid-row: span 2;
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .cp--main .art {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .cp--2 { grid-column: 2; grid-row: 1; }
+  .cp--4 { grid-column: 2; grid-row: 2; }
+  .cp--1 { grid-column: 1; grid-row: 3; }
+  .cp--5 { grid-column: 2; grid-row: 3; }
+  .cp figcaption {
+    font-size: 12px;
   }
   .work__caption {
     opacity: 1;
