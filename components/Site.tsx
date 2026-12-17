@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { contact, dict, type Lang } from "@/lib/content";
-import { bySlug, categories, clients, mixedProjects, usedCategories, nameOf, projects, reels, sampleStatus, type Project } from "@/lib/projects";
+import { categories, clients, mixedProjects, usedCategories, nameOf, projects, reels, type Project } from "@/lib/projects";
 import Art from "./Art";
 import Slot from "./Slot";
 import { ArrowIcon } from "./Icons";
@@ -248,8 +248,8 @@ export default function Site({ lang }: { lang: Lang }) {
   const home = lang === "en" ? "/" : "/ar";
   const other = lang === "en" ? "/ar" : "/";
   const dimCount = t.hero.titleDim.split(" ").length;
+  const logoClients = clients.filter((c) => !!c.logo);
   const story = projects.filter((p) => !p.sample && !!p.cover.video);
-  const lead = bySlug("one-rose-clinic");
   const b = t.contact.brief;
   const year = new Date().getFullYear();
 
@@ -489,19 +489,19 @@ export default function Site({ lang }: { lang: Lang }) {
                 <p>{t.work.body}</p>
               </div>
               <div className="collage" aria-hidden="true">
-                <div className="cp cp--main"><Art name={lead.name} media={{ kind: "reel", ratio: "9/16", video: "/work/one-rose-clinic.mp4", image: "/work/one-rose-clinic.jpg" }} tone={0} /></div>
-                <div className="cp cp--1"><Art name={lead.name} media={{ kind: "post", ratio: "4/5", image: "/work/one-rose-face.jpg" }} tone={2} /></div>
-                <div className="cp cp--2"><Art name={lead.name} media={{ kind: "ad", ratio: "1/1", image: "/work/one-rose-detail.jpg" }} tone={1} /></div>
-                <div className="cp cp--3"><Art name={lead.name} media={{ kind: "photo", ratio: "4/5", image: "/work/one-rose-closeup.jpg" }} tone={3} /></div>
-                <div className="cp cp--4"><Art name={lead.name} media={{ kind: "brand", ratio: "1/1", image: "/work/one-rose-logo.jpg" }} tone={0} /></div>
+                <div className="cp cp--main"><Art name="EGOIR" media={{ kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" }} tone={0} /></div>
+                <div className="cp cp--1"><Art name="MOR Cosmetics" media={{ kind: "post", ratio: "4/5", image: "/work/design/mor-cosmetics.jpg" }} tone={2} /></div>
+                <div className="cp cp--2"><Art name="Super Clean" media={{ kind: "ad", ratio: "1/1", image: "/work/design/super-clean.jpg" }} tone={1} /></div>
+                <div className="cp cp--3"><Art name="BGT Auto" media={{ kind: "photo", ratio: "4/5", image: "/work/bgt-vw-launch.jpg" }} tone={3} /></div>
+                <div className="cp cp--4"><Art name="One Rose Clinic" media={{ kind: "brand", ratio: "1/1", image: "/work/one-rose-logo.jpg" }} tone={0} /></div>
                 <div className="cp cp--5 cstat"><b dir="ltr">10</b><span>{t.work.perMonth}</span></div>
                 <div className="cp cp--6 cstat cstat--light"><b dir="ltr">03</b><span>{t.work.platforms}</span></div>
                 <div className="cp cp--7 cstat cstat--red"><b dir="ltr">∞</b><span>{t.work.design}</span></div>
               </div>
               <div className="container work__caption">
                 <div>
-                  <b lang="en" dir="ltr">{lead.name}</b>
-                  <span>{lead.sector[lang]} · {lead.status?.[lang]}</span>
+                  <b>{t.work.collageTitle}</b>
+                  <span lang="en" dir="ltr">EGOIR · MOR Cosmetics · Super Clean · BGT Auto · One Rose Clinic</span>
                 </div>
                 <a href="#stories" className="link">{t.work.seeStories} <ArrowIcon /></a>
               </div>
@@ -577,7 +577,14 @@ export default function Site({ lang }: { lang: Lang }) {
             <div className="bubbles">
               {story.map((p, i) => (
                 <button key={p.slug} type="button" className="bubble" data-bubble={i}>
-                  <span className="bubble__ring"><span className={`bubble__in bubble__in--t${p.tone}`} lang="en">{p.name ? p.name.slice(0, 1) : "+"}</span></span>
+                  <span className="bubble__ring">{p.logo ? (
+                    <span className="bubble__in bubble__in--logo">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.logo} alt="" loading="lazy" />
+                    </span>
+                  ) : (
+                    <span className={`bubble__in bubble__in--t${p.tone}`} lang="en">{p.name ? p.name.slice(0, 1) : "+"}</span>
+                  )}</span>
                   <small lang={p.name ? "en" : lang}>{nameOf(p, lang)}</small>
                 </button>
               ))}
@@ -618,14 +625,6 @@ export default function Site({ lang }: { lang: Lang }) {
               <p className="lead" data-reveal>{t.results.body}</p>
             </div>
 
-            {/* growth story: empty until a real client's numbers are ready */}
-            <div className="growth growth--empty">
-              <div className="growth__meta">
-                <small>{t.results.storyLabel}</small>
-                <h3>{sampleStatus[lang]}</h3>
-              </div>
-            </div>
-
             <div className="stats">
               {t.results.stats.map((s, i) => (
                 <div key={s.label} className="stat" data-reveal style={v({ "--d": i })}>
@@ -640,14 +639,10 @@ export default function Site({ lang }: { lang: Lang }) {
             <p className="clients__label">{t.results.clients}</p>
             <div className="clients__strip">
               <div className="clients__track">
-                {[...clients, ...clients].map((c, i) => (
+                {[...logoClients, ...logoClients].map((c, i) => (
                   <span key={i} className={`client client--s${c.style}`} lang="en" dir="ltr">
-                    {c.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.logo} alt={c.name} />
-                    ) : (
-                      c.name
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.logo} alt={i < logoClients.length ? c.name : ""} loading="lazy" style={v({ "--h": c.h ?? 40 })} />
                   </span>
                 ))}
               </div>

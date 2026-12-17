@@ -2831,6 +2831,8 @@ html[lang="ar"] .sslide--text small {
 .bubble__in--t1 { background: #333; color: #fff; }
 .bubble__in--t2 { background: #ddd; color: var(--black); }
 .bubble__in--t3 { background: var(--red); color: #fff; }
+.bubble__in--logo { background: #fff; overflow: hidden; }
+.bubble__in--logo img { width: 66%; height: 56%; object-fit: contain; }
 
 .bubble small {
   max-width: 78px;
@@ -3087,7 +3089,7 @@ html[dir="rtl"] .stat {
   align-items: center;
   gap: 64px;
   width: max-content;
-  animation: marquee 40s linear infinite;
+  animation: marquee 60s linear infinite;
 }
 
 @keyframes marquee {
@@ -3112,10 +3114,15 @@ html[dir="rtl"] .stat {
 }
 
 .client img {
+  display: block;
   width: auto;
-  height: 34px;
-  filter: grayscale(1);
-  opacity: 0.6;
+  height: calc(var(--h, 40) * 0.8px);
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.client:hover img {
+  opacity: 1;
 }
 
 .client--s0 { font-weight: 800; font-stretch: 70%; text-transform: uppercase; letter-spacing: 0.02em; }
@@ -3962,6 +3969,9 @@ html[lang="ar"] .wm {
   }
   .client {
     font-size: 20px;
+  }
+  .client img {
+    height: calc(var(--h, 40) * 0.6px);
   }
 }
 

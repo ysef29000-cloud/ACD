@@ -37,6 +37,7 @@ export type Featured = {
 export type Project = {
   slug: string;
   name: string;
+  logo?: string; // black on white mark for the stories bubbles
   sector: L;
   category: Category;
   year: string;
@@ -54,6 +55,7 @@ export const projects: Project[] = [
   {
     slug: "one-rose-clinic",
     name: "One Rose Clinic",
+    logo: "/clients/mark/one-rose.png",
     sector: { en: "Healthcare & Beauty", ar: "رعاية صحية وتجميل" },
     category: "social",
     year: "2026",
@@ -82,6 +84,7 @@ export const projects: Project[] = [
   {
     slug: "egoir",
     name: "EGOIR",
+    logo: "/clients/mark/egoir.png",
     sector: { en: "Fashion", ar: "فاشون" },
     category: "reels",
     year: "",
@@ -108,6 +111,7 @@ export const projects: Project[] = [
   {
     slug: "bgt-auto",
     name: "BGT Auto",
+    logo: "/clients/mark/bgt-auto.png",
     sector: { en: "Automotive", ar: "سيارات" },
     category: "reels",
     year: "",
@@ -119,6 +123,7 @@ export const projects: Project[] = [
   {
     slug: "othaim",
     name: "Othaim",
+    logo: "/clients/mark/othaim.png",
     sector: { en: "Retail", ar: "تجزئة" },
     category: "reels",
     year: "",
@@ -130,6 +135,7 @@ export const projects: Project[] = [
   {
     slug: "riseup-tiktok",
     name: "RiseUp × TikTok",
+    logo: "/clients/mark/riseup.png",
     sector: { en: "Events", ar: "إيفنتات" },
     category: "reels",
     year: "",
@@ -140,7 +146,8 @@ export const projects: Project[] = [
   },
   {
     slug: "restart-village",
-    name: "Restart Village",
+    name: "Restart Villas",
+    logo: "/clients/mark/restart-villas.png",
     sector: { en: "Hospitality", ar: "ضيافة وسياحة" },
     category: "reels",
     year: "",
@@ -288,23 +295,33 @@ export const reels: ReelItem[] = [
   { client: "EGOIR", title: { en: "The call", ar: "المكالمة" }, video: "/work/egoir-call.mp4", image: "/work/egoir-call.jpg" },
   { client: "Othaim", title: { en: "Ramadan ready", ar: "جاهزين لرمضان" }, video: "/work/othaim-ramadan.mp4", image: "/work/othaim-ramadan.jpg" },
   { client: "RiseUp × TikTok", title: { en: "Event coverage", ar: "تغطية إيفنت" }, video: "/work/riseup-tiktok.mp4", image: "/work/riseup-tiktok.jpg" },
-  { client: "Restart Village", title: { en: "Meet the GM", ar: "مع المدير العام" }, video: "/work/restart-village.mp4", image: "/work/restart-village.jpg" },
+  { client: "Restart Villas", title: { en: "Meet the GM", ar: "مع المدير العام" }, video: "/work/restart-village.mp4", image: "/work/restart-village.jpg" },
   { client: "EGOIR", title: { en: "Lookbook", ar: "لوك بوك" }, video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" },
   { client: "Jeddah City", title: { en: "Project explainer", ar: "شرح المشروع" }, video: "/work/jeddah-city.mp4", image: "/work/jeddah-city.jpg" },
 ];
 
-// Client wordmarks for the logo strip. Add `logo: "/clients/name.svg"` for a real logo.
-export const clients: { name: string; logo?: string; style: 0 | 1 | 2 | 3 }[] = [
-  { name: "One Rose Clinic", style: 0 },
-  { name: "BGT Auto", style: 2 },
-  { name: "EGOIR", style: 1 },
-  { name: "Othaim", style: 3 },
-  { name: "Restart Village", style: 1 },
-  { name: "RiseUp", style: 2 },
-  { name: "Limousine", style: 3 },
-  { name: "Super Clean", style: 3 },
+// Clients. `logo` (black on white, 600x600) shows in the logo strip;
+// every name orbits the footer logo.
+export const clients: { name: string; logo?: string; h?: number; style: 0 | 1 | 2 | 3 }[] = [
+  { name: "Mastercard", logo: "/clients/mark/mastercard.png", h: 20, style: 3 },
+  { name: "TikTok", logo: "/clients/mark/tiktok.png", h: 34, style: 2 },
+  { name: "Madinet Masr", logo: "/clients/mark/madinet-masr.png", h: 63, style: 0 },
+  { name: "Elsewedy Electric", logo: "/clients/mark/elsewedy.png", h: 45, style: 2 },
+  { name: "FOGG", logo: "/clients/mark/fogg.png", h: 49, style: 0 },
+  { name: "RiseUp Summit", logo: "/clients/mark/riseup-summit.png", h: 48, style: 1 },
+  { name: "BGT Auto", logo: "/clients/mark/bgt-auto.png", h: 52, style: 2 },
+  { name: "Othaim", logo: "/clients/mark/othaim.png", h: 58, style: 3 },
+  { name: "One Rose Clinic", logo: "/clients/mark/one-rose.png", h: 59, style: 0 },
+  { name: "EGOIR", logo: "/clients/mark/egoir.png", h: 29, style: 1 },
+  { name: "Restart Villas", logo: "/clients/mark/restart-villas.png", h: 64, style: 1 },
+  { name: "Physics Academy", logo: "/clients/mark/physics-academy.png", h: 60, style: 0 },
+  { name: "AYA Cosmetics", logo: "/clients/mark/aya-cosmetics.png", h: 58, style: 1 },
+  { name: "G Mobile", logo: "/clients/mark/g-mobile.png", h: 47, style: 2 },
+  { name: "Larovié", logo: "/clients/mark/larovie.png", h: 64, style: 3 },
   { name: "MOR Cosmetics", style: 0 },
   { name: "Rivada", style: 1 },
+  { name: "Super Clean", style: 3 },
+  { name: "Limousine", style: 3 },
 ];
 
 // Name to show: empty slots read "Coming soon".

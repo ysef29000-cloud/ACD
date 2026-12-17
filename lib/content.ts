@@ -51,6 +51,7 @@ type Dict = {
   work: {
     label: string;
     collageTag: string;
+    collageTitle: string;
     title: string;
     titleBold: string;
     body: string;
@@ -226,18 +227,22 @@ export const dict: Record<Lang, Dict> = {
         { title: "Moderation", sub: "Comments · DMs · Leads", body: "Replies to comments and messages every day, and every lead handed to your team." },
         { title: "Reporting", sub: "Weekly · Monthly · Insights", body: "Weekly publishing reports and monthly numbers on reach, leads and spend." },
         { title: "Branding", sub: "Identity · Voice · Positioning", body: "Positioning, visual identity and tone of voice for brands that need a fresh start." },
+        { title: "Content", sub: "Strategy · Copy · Scripts", body: "Content pillars, captions and scripts written for your audience, in Arabic and English." },
+        { title: "Websites", sub: "Design · Build · Launch", body: "Fast, considered websites that carry your brand and turn visits into enquiries." },
+        { title: "Full Marketing", sub: "Idea · Launch · Growth", body: "Your entire marketing in one team's hands: strategy, content, website and ads, end to end." },
       ],
     },
     work: {
       label: "04 — Work",
       collageTag: "Idea · Content · Every format",
+      collageTitle: "Five brands, one standard",
       title: "One idea.",
       titleBold: "Every format.",
       body: "One concept stretched into reels, posts, stories and ads without losing its meaning.",
       perMonth: "Reels a month",
       platforms: "Platforms",
       design: "Design",
-      seeStories: "See the story",
+      seeStories: "See the stories",
       objective: "Objective",
       did: "What we do",
       results: "Results",
@@ -276,15 +281,15 @@ export const dict: Record<Lang, Dict> = {
       before: "Before",
       after: "After",
       stats: [
-        { value: "08", label: "Services under one roof" },
-        { value: "01", label: "Team, end to end" },
-        { value: "03", label: "Platforms we run daily" },
+        { value: "18", label: "Brands that trust us" },
+        { value: "49", label: "Projects delivered" },
+        { value: "11", label: "Services under one roof" },
       ],
       clients: "Brands that trusted the restart",
     },
     team: {
       label: "07 — Team",
-      title: "Small team.",
+      title: "One team.",
       titleBold: "Full stack.",
       body: "Strategists, designers, editors, photographers and media buyers, in one room and on one plan.",
       groups: [
@@ -438,18 +443,22 @@ export const dict: Record<Lang, Dict> = {
         { title: "الموديريشن", sub: "كومنتات · رسايل · عملاء", body: "رد يومي على الكومنتات والرسايل، وكل عميل محتمل بيوصل للتيم بتاعك." },
         { title: "التقارير", sub: "أسبوعي · شهري · تحليل", body: "تقرير أسبوعي بالنشر، وشهري بالأرقام والوصول والإنفاق." },
         { title: "البراندينج", sub: "هوية · صوت · تموضع", body: "تموضع وهوية بصرية ونبرة صوت للبراندات اللي محتاجة بداية جديدة." },
+        { title: "المحتوى", sub: "استراتيجية · كتابة · سكريبتات", body: "محاور محتوى وكابشنز وسكريبتات مكتوبة لجمهورك، بالعربي والإنجليزي." },
+        { title: "المواقع", sub: "تصميم · برمجة · إطلاق", body: "مواقع سريعة ومدروسة، تحمل هوية علامتك وتحوّل الزيارة إلى استفسار." },
+        { title: "التسويق المتكامل", sub: "فكرة · إطلاق · نمو", body: "تسويقك بالكامل مع فريق واحد: الاستراتيجية والمحتوى والموقع والإعلانات، من البداية للنهاية." },
       ],
     },
     work: {
       label: "04 — شغلنا",
       collageTag: "فكرة · محتوى · كل الفورمات",
+      collageTitle: "خمس علامات، ومعيار واحد",
       title: "فكرة واحدة.",
       titleBold: "بكل الفورمات.",
       body: "فكرة واحدة بتتحول لريلز وبوستات وستوري وإعلانات من غير ما تفقد معناها.",
       perMonth: "ريلز في الشهر",
       platforms: "منصات",
       design: "تصميمات",
-      seeStories: "شوف القصة",
+      seeStories: "شاهد القصص",
       objective: "الهدف",
       did: "بنعمل إيه",
       results: "النتايج",
@@ -488,15 +497,15 @@ export const dict: Record<Lang, Dict> = {
       before: "قبل",
       after: "بعد",
       stats: [
-        { value: "08", label: "خدمات تحت سقف واحد" },
-        { value: "01", label: "تيم من الأول للآخر" },
-        { value: "03", label: "منصات بنديرها يوميًا" },
+        { value: "18", label: "علامة تجارية وثقت فينا" },
+        { value: "49", label: "مشروع تم تسليمه" },
+        { value: "11", label: "خدمة تحت سقف واحد" },
       ],
       clients: "براندات وثقت في الـ Restart",
     },
     team: {
       label: "07 — التيم",
-      title: "تيم صغير.",
+      title: "تيم واحد.",
       titleBold: "بكل المهارات.",
       body: "استراتيجيين ومصممين ومونتيرين ومصورين وميديا باييرز، في أوضة واحدة وعلى خطة واحدة.",
       groups: [
