@@ -14,9 +14,9 @@ const copy = {
       "ACD is a full-service creative marketing agency in Cairo: strategy, reels, design, photography, paid ads and reporting under one roof.",
   },
   ar: {
-    title: "ACD | Alt Ctrl Delete — بنعمل Restart للتسويق بتاعك",
+    title: "ACD | Alt Ctrl Delete — نمنح تسويقك Restart",
     description:
-      "ACD وكالة تسويق إبداعي متكاملة في القاهرة: استراتيجية وريلز وتصميم وتصوير وإعلانات وتقارير تحت سقف واحد.",
+      "ACD وكالة تسويق إبداعي متكاملة في القاهرة: استراتيجية ومحتوى وريلز وتصميم وتصوير وإعلانات ومواقع إلكترونية، تحت سقف واحد.",
   },
 };
 
