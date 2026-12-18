@@ -4204,6 +4204,34 @@ html.menu-open .trav {
   animation-play-state: paused !important;
 }
 
+/* sections far off screen are not painted at all, so phones drop their
+   layers and decoded images (iOS Safari reloads the tab when memory runs out) */
+.is-far {
+  visibility: hidden;
+}
+
+/* phones: the intro words fade without blur (a blur per word costs a big layer each) */
+@media (max-width: 900px), (pointer: coarse) {
+  .iw {
+    animation-name: iwLite !important;
+  }
+  @keyframes iwLite {
+    0% {
+      opacity: 0;
+      transform: translateX(calc(var(--dx) * -4vw)) rotate(calc(var(--r) * 1deg)) scale(1.2);
+    }
+    22%,
+    72% {
+      opacity: 1;
+      transform: translateX(0) rotate(calc(var(--r) * 1deg)) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(calc(var(--dx) * 5vw)) rotate(calc(var(--r) * 1deg)) scale(0.9);
+    }
+  }
+}
+
 /* Cairo collage on phones: layered, staggered, every gap planned */
 @media (max-width: 600px) {
   .cairo__head { margin-bottom: 34px; }

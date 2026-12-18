@@ -998,6 +998,12 @@ export function initSite(doc: Document = document): () => void {
   );
   doc.querySelectorAll<HTMLElement>("main section, section, footer").forEach((el) => zoneIO.observe(el));
   cleanups.push(() => zoneIO.disconnect());
+  const farZoneIO = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle("is-far", !e.isIntersecting)),
+    { rootMargin: "150% 0px" }
+  );
+  doc.querySelectorAll<HTMLElement>("main > section, footer").forEach((el) => farZoneIO.observe(el));
+  cleanups.push(() => farZoneIO.disconnect());
 
   /* ---------- video memory: few decoders at once, unload what's far away ---------- */
   // iPhones kill the tab when too many videos hold decoded frames. So only a
