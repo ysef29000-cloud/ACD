@@ -4291,3 +4291,28 @@ html.menu-open .trav {
   .cairo__item p { font-size: 16px; line-height: 1.6; }
   .cairo__img .slot__media { object-fit: cover; }
 }
+
+/* ---------- test switches (?off=...) used to find what a phone struggles with ---------- */
+html.off-anim *,
+html.off-anim *::before,
+html.off-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html.off-fx *,
+html.off-fx *::before,
+html.off-fx *::after {
+  filter: none !important;
+  backdrop-filter: none !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  mix-blend-mode: normal !important;
+  will-change: auto !important;
+}
+html.off-pin [data-pin] {
+  height: auto !important;
+}
+html.off-pin [data-pin] > * {
+  position: static !important;
+  height: auto !important;
+}

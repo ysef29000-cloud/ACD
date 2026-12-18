@@ -8,6 +8,14 @@ const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 export function initSite(doc: Document = document): () => void {
   const win = doc.defaultView!;
   const root = doc.documentElement;
+  // test switches for phones: ?off=js | pin | fx | anim (comma-separated)
+  const off = (win.location.search.match(/[?&]off=([\w,]+)/)?.[1] || "").split(",").filter(Boolean);
+  off.forEach((k) => root.classList.add(`off-${k}`));
+  if (off.includes("js")) {
+    root.classList.add("no-intro", "intro-done");
+    doc.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in"));
+    return () => {};
+  }
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = win.matchMedia("(pointer: fine)").matches;
   const wide = win.matchMedia("(min-width: 901px)");
@@ -208,6 +216,7 @@ export function initSite(doc: Document = document): () => void {
   /* ---------- scroll: progress, pins, scrub, nav theme, rail ---------- */
   const navs = Array.from(doc.querySelectorAll<HTMLElement>(".nav"));
   const floats = Array.from(doc.querySelectorAll<HTMLElement>(".wa-float"));
+  const progressBars = Array.from(doc.querySelectorAll<HTMLElement>(".progress"));
   const themed = Array.from(doc.querySelectorAll<HTMLElement>("[data-theme]"));
   const railLinks = Array.from(doc.querySelectorAll<HTMLAnchorElement>("[data-rail]"));
   const scrubs = Array.from(doc.querySelectorAll<HTMLElement>("[data-scrub]"));
@@ -301,8 +310,8 @@ export function initSite(doc: Document = document): () => void {
       const y = win.scrollY;
       const vh = win.innerHeight;
       const max = Math.max(1, root.scrollHeight - vh);
-      root.style.setProperty("--progress", String(Math.min(1, y / max)));
-      root.style.setProperty("--sy", String(y));
+      // set on the bar itself: a custom property on <html> makes every element recalculate each frame
+      progressBars.forEach((b) => b.style.setProperty("--progress", String(Math.min(1, y / max))));
 
       pins.forEach((p) => {
         const r = p.el.getBoundingClientRect();
