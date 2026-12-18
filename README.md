@@ -13,6 +13,19 @@ npm run build   # production build
 
 Deploys on Vercel as a standard Next.js app.
 
+### Brief form → Gmail
+
+The contact brief posts to `app/api/brief/route.ts`, which emails it through Gmail. Set these in
+Vercel (Project → Settings → Environment Variables), then redeploy:
+
+| Variable | Value |
+|---|---|
+| `GMAIL_USER` | the Gmail address that sends the brief (and receives it, unless `BRIEF_TO` is set) |
+| `GMAIL_APP_PASSWORD` | a Google App password for that account (myaccount.google.com/apppasswords; needs 2-Step Verification) |
+| `BRIEF_TO` | optional: where briefs land, comma-separated for several |
+
+Without them the form shows its error line with a WhatsApp link.
+
 ## Where things live
 
 | What | File |
