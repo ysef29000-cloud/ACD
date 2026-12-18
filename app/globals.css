@@ -2034,7 +2034,7 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
 
 .work__track {
   position: relative;
-  height: 300vh;
+  height: 230vh;
 }
 
 .work__pin {
@@ -2048,39 +2048,44 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   padding-top: calc(var(--nav-h) + 10px);
 }
 
+/* the fan: the centre poster arrives first, then the other four
+   slide out from behind it, smaller and lower the further they sit */
 .collage {
-  --ch: calc((100svh - var(--nav-h) - 130px) / 2);
+  --cw: min(calc((100svh - var(--nav-h) - 150px) * 0.8), 30vw);
+  --f: clamp(0, calc((var(--q, 0) - 0.12) * 2.4), 1);
   position: relative;
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, calc(var(--ch) * 0.8));
-  grid-auto-rows: var(--ch);
-  gap: clamp(12px, 1.4vw, 20px) clamp(14px, 1.8vw, 28px);
-  justify-content: center;
-  align-content: center;
 }
 
 .cp {
-  --s: clamp(0, calc((var(--q, 0) - var(--at, 0)) * 6), 1);
+  --x: calc(var(--sl) * (0.5 + var(--ab) * 0.06) * var(--cw));
+  --sc: calc(1 - var(--ab) * 0.12);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  aspect-ratio: 4 / 5;
   margin: 0;
-  min-width: 0;
-  opacity: var(--s);
-  transform: translateY(calc((1 - var(--s)) * 46px)) scale(calc(0.9 + var(--s) * 0.1));
+  opacity: clamp(0, calc(var(--f) * 2.2), 1);
+  transform: translate(-50%, -50%)
+    translateX(calc(var(--x) * var(--f)))
+    translateY(calc((1 - var(--sc)) * var(--cw) * 0.62 * var(--f)))
+    scale(calc(0.8 + (var(--sc) - 0.8) * var(--f)));
 }
 
 .cp .art {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
-  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.14);
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  outline: 1.5px solid var(--ink);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22);
 }
 
 .cp--main {
-  --m: clamp(0, calc((var(--q, 0) - 0.04) * 3), 1);
-  z-index: 2;
+  --m: clamp(0, calc(var(--q, 0) * 6), 1);
   opacity: 1;
-  transform: translate(calc(var(--dx, 0) * (1 - var(--m)) * 1px), calc(var(--dy, 0) * (1 - var(--m)) * 1px))
-    scale(calc(1 + (var(--sc0, 1) - 1) * (1 - var(--m))));
+  transform: translate(-50%, -50%) scale(calc(0.86 + var(--m) * 0.14));
 }
 
 .work__caption {
@@ -2089,7 +2094,7 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   justify-content: space-between;
   gap: 20px;
   padding-block: 14px 26px;
-  opacity: clamp(0, calc((var(--q, 0) - 0.66) * 5), 1);
+  opacity: clamp(0, calc((var(--q, 0) - 0.5) * 5), 1);
 }
 
 .work__caption b {
@@ -3882,11 +3887,13 @@ html[lang="ar"] .wm {
     margin-top: 14px;
   }
   .work__track {
-    height: 260vh;
+    height: 200vh;
   }
   .collage {
-    --ch: calc((100svh - var(--nav-h) - 200px) / 3);
-    grid-template-columns: repeat(2, calc(var(--ch) * 0.8));
+    --cw: min(54vw, calc((100svh - var(--nav-h) - 230px) * 0.8));
+  }
+  .cp .art {
+    border-radius: 12px;
   }
   .work__caption {
     flex-direction: column;

@@ -170,14 +170,14 @@ function Ring({ count }: { count: number }) {
   );
 }
 
-/* ---------- work collage: one campaign (Third Cup), six executions ---------- */
-const collage: { name: string; file: string }[] = [
-  { name: "A Bright Idea", file: "01-bright-idea" },
-  { name: "Morning Reps", file: "02-morning-reps" },
-  { name: "Seven Sharp", file: "03-seven-sharp" },
-  { name: "Time Well Spent", file: "04-time-well-spent" },
-  { name: "Lift Off", file: "06-lift-off" },
-  { name: "Locked In", file: "07-locked-in" },
+/* ---------- work fan: one campaign (Third Cup), five executions.
+   slot 0 is the centre card; the rest fan out to either side on scroll ---------- */
+const collage: { name: string; file: string; slot: number }[] = [
+  { name: "A Bright Idea", file: "01-bright-idea", slot: -2 },
+  { name: "Seven Sharp", file: "03-seven-sharp", slot: -1 },
+  { name: "Morning Reps", file: "02-morning-reps", slot: 0 },
+  { name: "Time Well Spent", file: "04-time-well-spent", slot: 1 },
+  { name: "Locked In", file: "07-locked-in", slot: 2 },
 ];
 
 /* ---------- story card for one project ---------- */
@@ -501,8 +501,8 @@ export default function Site({ lang }: { lang: Lang }) {
           <div className="work__track" data-pin>
             <div className="work__pin">
               <div className="collage" aria-hidden="true">
-                {collage.map((c, i) => (
-                  <figure key={c.file} className={`cp${i === 0 ? " cp--main" : ""}`} style={v({ "--at": (0.3 + (i - 1) * 0.06).toFixed(2) })}>
+                {collage.map((c) => (
+                  <figure key={c.file} className={`cp${c.slot === 0 ? " cp--main" : ""}`} style={v({ "--sl": c.slot, "--ab": Math.abs(c.slot), zIndex: 5 - Math.abs(c.slot) })}>
                     <Art name={c.name} media={{ kind: "ad", ratio: "4/5", image: `/work/thirdcup/${c.file}.jpg` }} tone={0} showRatio={false} />
                   </figure>
                 ))}

@@ -123,26 +123,6 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => rowIO.disconnect());
   }
 
-  /* ---------- work collage: the first poster starts centred and large ---------- */
-  doc.querySelectorAll<HTMLElement>(".collage").forEach((stage) => {
-    const main = stage.querySelector<HTMLElement>(".cp--main");
-    if (!main) return;
-    const place = () => {
-      const w = main.offsetWidth;
-      const h = main.offsetHeight;
-      if (!w || !h) return;
-      const dx = stage.clientWidth / 2 - (main.offsetLeft + w / 2);
-      const dy = stage.clientHeight / 2 - (main.offsetTop + h / 2);
-      const sc = Math.max(1, Math.min((stage.clientHeight * 0.96) / h, (stage.clientWidth * 0.92) / w));
-      main.style.setProperty("--dx", dx.toFixed(1));
-      main.style.setProperty("--dy", dy.toFixed(1));
-      main.style.setProperty("--sc0", sc.toFixed(3));
-    };
-    place();
-    on("resize", place);
-    win.setTimeout(place, 400);
-  });
-
   /* ---------- pinned sections ---------- */
   type Pin = { el: HTMLElement; kind: string; last: number };
   const pins: Pin[] = Array.from(doc.querySelectorAll<HTMLElement>("[data-pin]")).map((el) => ({
