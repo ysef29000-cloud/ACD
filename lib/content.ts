@@ -118,6 +118,10 @@ type Dict = {
       back: string;
       next: string;
       send: string;
+      sending: string;
+      doneTitle: string;
+      doneBody: string;
+      error: string;
     };
   };
   footer: { line: string; rights: string; tagline: string; follow: string };
@@ -302,7 +306,7 @@ export const dict: Record<Lang, Dict> = {
       label: "08 — Contact",
       title: "Ready for a",
       titleBold: "restart?",
-      body: "Build your brief in 30 seconds. It lands straight in our WhatsApp.",
+      body: "Build your brief in 30 seconds. It lands straight in our inbox.",
       steps: [
         { title: "Free Restart audit", body: "We look at your accounts and tell you what we'd change." },
         { title: "Clear proposal", body: "Scope, deliverables and price, in writing." },
@@ -326,7 +330,11 @@ export const dict: Record<Lang, Dict> = {
         notes: "Anything else?",
         back: "Back",
         next: "Next",
-        send: "Send on WhatsApp",
+        send: "Send",
+        sending: "Sending…",
+        doneTitle: "Brief received.",
+        doneBody: "Thank you. We'll be in touch within 24 hours.",
+        error: "Something went wrong. Please try again, or reach us on WhatsApp.",
       },
     },
     footer: {
@@ -515,7 +523,7 @@ export const dict: Record<Lang, Dict> = {
       label: "08 — تواصل معنا",
       title: "حان وقت",
       titleBold: "Restart.",
-      body: "جهّز ملخص مشروعك في ٣٠ ثانية، ويصلنا مباشرة عبر واتساب.",
+      body: "جهّز ملخص مشروعك في ٣٠ ثانية، ويصلنا مباشرة.",
       steps: [
         { title: "Restart Audit مجاني", body: "نراجع حساباتك ونحدد ما يجب تغييره." },
         { title: "عرض واضح", body: "النطاق والتسليمات والتكلفة، مكتوبة بوضوح." },
@@ -539,7 +547,11 @@ export const dict: Record<Lang, Dict> = {
         notes: "تفاصيل أخرى؟",
         back: "رجوع",
         next: "التالي",
-        send: "أرسل عبر واتساب",
+        send: "إرسال",
+        sending: "جارٍ الإرسال…",
+        doneTitle: "وصلنا ملخص مشروعك.",
+        doneBody: "شكرًا لك. سنتواصل معك خلال 24 ساعة.",
+        error: "تعذّر الإرسال. يُرجى المحاولة مرة أخرى، أو التواصل معنا عبر واتساب.",
       },
     },
     footer: {

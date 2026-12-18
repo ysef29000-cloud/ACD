@@ -3530,11 +3530,74 @@ html[dir="rtl"] .brief--wizard .bstep.is-on {
   visibility: hidden;
 }
 
-.wa-link {
-  display: block;
-  margin-top: 14px;
+.hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.brief.is-sending [data-brief="send"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.brief__err {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--red-2);
+}
+
+.brief__err a {
   color: #fff;
+  font-weight: 600;
   text-decoration: underline;
+}
+
+.brief__done {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.brief.is-sent .bstep,
+.brief.is-sent .brief__nav,
+.brief.is-sent .brief__top {
+  display: none !important;
+}
+
+.brief.is-sent .brief__done {
+  display: flex;
+  animation: stepIn 0.5s var(--ease);
+}
+
+.brief__done h3 {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+html[lang="ar"] .brief__done h3 {
+  letter-spacing: 0;
+}
+
+.brief__done p {
+  margin: 0;
+  color: var(--d-muted);
+}
+
+.brief__tick {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 22px no-repeat;
 }
 
 /* ---------- footer ---------- */

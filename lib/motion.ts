@@ -806,7 +806,7 @@ export function initSite(doc: Document = document): () => void {
     });
   });
 
-  /* ---------- brief builder -> WhatsApp ---------- */
+  /* ---------- brief builder -> email (app/api/brief) ---------- */
   doc.querySelectorAll<HTMLFormElement>("form.brief").forEach((form) => {
     const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>(".bstep"));
     const counter = form.querySelector<HTMLElement>("[data-brief-n]");
@@ -844,36 +844,41 @@ export function initSite(doc: Document = document): () => void {
         missing[0].focus();
         return;
       }
-      const lines = [form.dataset.hello || "", ""];
+      if (form.classList.contains("is-sending") || form.classList.contains("is-sent")) return;
+      const lines: [string, string][] = [];
       steps.forEach((s) => {
         const key = s.dataset.key;
         if (!key) return;
         const vals = Array.from(s.querySelectorAll<HTMLInputElement>("input:checked")).map((x) => x.value);
-        if (vals.length) lines.push(`${key}: ${vals.join(", ")}`);
+        if (vals.length) lines.push([key, vals.join(", ")]);
       });
       form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(".fields [data-key]").forEach((el) => {
-        if (el.value.trim()) lines.push(`${el.dataset.key}: ${el.value.trim()}`);
+        if (el.value.trim()) lines.push([el.dataset.key || "", el.value.trim()]);
       });
-      const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
-      let opened: Window | null = null;
-      try {
-        opened = win.open(url, "_blank");
-        if (opened) opened.opener = null;
-      } catch {
-        opened = null;
-      }
-      if (!opened) {
-        let link = form.querySelector<HTMLAnchorElement>(".wa-link");
-        if (!link) {
-          link = doc.createElement("a");
-          link.className = "wa-link";
-          link.target = "_blank";
-          link.rel = "noopener";
-          form.appendChild(link);
-        }
-        link.href = url;
-        link.textContent = "WhatsApp →";
-      }
+      const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() ?? "";
+      const send = form.querySelector<HTMLButtonElement>('[data-brief="send"]');
+      const label = send?.querySelector("span");
+      const idle = label?.textContent ?? "";
+      const err = form.querySelector<HTMLElement>(".brief__err");
+      if (err) err.hidden = true;
+      form.classList.add("is-sending");
+      if (label) label.textContent = form.dataset.sending || idle;
+      fetch("/api/brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines, name: val("name"), phone: val("phone"), website: val("website"), lang: form.dataset.lang }),
+      })
+        .then((r) => r.json().catch(() => ({})).then((j) => r.ok && j.ok))
+        .catch(() => false)
+        .then((ok) => {
+          form.classList.remove("is-sending");
+          if (label) label.textContent = idle;
+          if (ok) {
+            form.classList.add("is-sent");
+            form.style.setProperty("--k", "1");
+            form.reset();
+          } else if (err) err.hidden = false;
+        });
     });
   });
 

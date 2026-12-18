@@ -721,7 +721,7 @@ export default function Site({ lang }: { lang: Lang }) {
               </ul>
             </div>
 
-            <form className="brief" data-whatsapp={contact.whatsapp} data-hello={b.hello} noValidate>
+            <form className="brief" data-whatsapp={contact.whatsapp} data-hello={b.hello} data-lang={lang} data-sending={b.sending} data-error={b.error} noValidate>
               <div className="brief__top">
                 <small>{b.title}</small>
                 <span className="brief__count" dir="ltr"><b data-brief-n>1</b> / 5</span>
@@ -767,8 +767,15 @@ export default function Site({ lang }: { lang: Lang }) {
                   <label className="field"><span>{b.phone}</span><input name="phone" type="tel" autoComplete="tel" dir="ltr" data-key={b.keys.phone} required /></label>
                   <label className="field field--wide"><span>{b.brand}</span><input name="brand" data-key={b.keys.brand} /></label>
                   <label className="field field--wide"><span>{b.notes}</span><textarea name="notes" rows={3} data-key={b.keys.notes} /></label>
+                  <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 </div>
               </fieldset>
+              <div className="brief__done" role="status" aria-live="polite">
+                <span className="brief__tick" aria-hidden="true" />
+                <h3>{b.doneTitle}</h3>
+                <p>{b.doneBody}</p>
+              </div>
+              <p className="brief__err" role="alert" hidden>{b.error} <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener" dir="ltr">WhatsApp</a></p>
 
               <div className="brief__nav">
                 <button type="button" className="btn btn--ghost btn--sm" data-brief="back">{b.back}</button>
