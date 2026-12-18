@@ -170,14 +170,14 @@ function Ring({ count }: { count: number }) {
   );
 }
 
-/* ---------- work fan: one campaign (Third Cup), five executions.
-   slot 0 is the centre card; the rest fan out to either side on scroll ---------- */
-const collage: { name: string; file: string; slot: number }[] = [
-  { name: "A Bright Idea", file: "01-bright-idea", slot: -2 },
-  { name: "Seven Sharp", file: "03-seven-sharp", slot: -1 },
-  { name: "Morning Reps", file: "02-morning-reps", slot: 0 },
-  { name: "Time Well Spent", file: "04-time-well-spent", slot: 1 },
-  { name: "Locked In", file: "07-locked-in", slot: 2 },
+/* ---------- work grid: one campaign (Third Cup), six executions ---------- */
+const collage: { name: string; file: string }[] = [
+  { name: "A Bright Idea", file: "01-bright-idea" },
+  { name: "Morning Reps", file: "02-morning-reps" },
+  { name: "Seven Sharp", file: "03-seven-sharp" },
+  { name: "Time Well Spent", file: "04-time-well-spent" },
+  { name: "Lift Off", file: "06-lift-off" },
+  { name: "Locked In", file: "07-locked-in" },
 ];
 
 /* ---------- story card for one project ---------- */
@@ -498,22 +498,20 @@ export default function Site({ lang }: { lang: Lang }) {
             <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b><Dock /></h2>
             <p>{t.work.body}</p>
           </div>
-          <div className="work__track" data-pin>
-            <div className="work__pin">
-              <div className="collage" aria-hidden="true">
-                {collage.map((c) => (
-                  <figure key={c.file} className={`cp${c.slot === 0 ? " cp--main" : ""}`} style={v({ "--sl": c.slot, "--ab": Math.abs(c.slot), zIndex: 5 - Math.abs(c.slot) })}>
-                    <Art name={c.name} media={{ kind: "ad", ratio: "4/5", image: `/work/thirdcup/${c.file}.jpg` }} tone={0} showRatio={false} />
-                  </figure>
-                ))}
+          <div className="container work__body">
+            <div className="collage" data-reveal aria-hidden="true">
+              {collage.map((c, i) => (
+                <figure key={c.file} className="cp" style={v({ "--i": i })}>
+                  <Art name={c.name} media={{ kind: "ad", ratio: "4/5", image: `/work/thirdcup/${c.file}.jpg` }} tone={0} showRatio={false} />
+                </figure>
+              ))}
+            </div>
+            <div className="work__caption" data-reveal>
+              <div>
+                <b>{t.work.collageTitle}</b>
+                <span lang="en" dir="ltr">{collage.map((c) => c.name).join(" · ")}</span>
               </div>
-              <div className="container work__caption">
-                <div>
-                  <b>{t.work.collageTitle}</b>
-                  <span lang="en" dir="ltr">{collage.map((c) => c.name).join(" · ")}</span>
-                </div>
-                <a href="#stories" className="link">{t.work.seeStories} <ArrowIcon /></a>
-              </div>
+              <a href="#stories" className="link">{t.work.seeStories} <ArrowIcon /></a>
             </div>
           </div>
 

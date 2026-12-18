@@ -2032,63 +2032,47 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   color: var(--ink-2);
 }
 
-.work__track {
-  position: relative;
-  height: 230vh;
+/* six posters, two rows; each one wipes up into place, one after another */
+.work__body {
+  padding-top: clamp(40px, 5vw, 70px);
 }
 
-.work__pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--nav-h) + 10px);
-}
-
-/* the fan: the centre poster arrives first, then the other four
-   slide out from behind it, smaller and lower the further they sit */
 .collage {
-  --cw: min(calc((100svh - var(--nav-h) - 150px) * 0.8), 30vw);
-  --f: clamp(0, calc((var(--q, 0) - 0.12) * 2.4), 1);
-  --sp0: 0.5;
-  --sp1: 0.06;
-  --s0: 1.12;
-  position: relative;
-  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 1.6vw, 24px);
+  max-width: min(1080px, calc((100svh - 160px) * 1.2));
+  margin-inline: auto;
+}
+
+.collage[data-reveal] {
+  opacity: 1;
+  transform: none;
 }
 
 .cp {
-  --x: calc(var(--sl) * (var(--sp0) + var(--ab) * var(--sp1)) * var(--cw));
-  --sc: calc(1 - var(--ab) * 0.12);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--cw);
-  aspect-ratio: 4 / 5;
   margin: 0;
-  opacity: clamp(0, calc(var(--f) * 2.2), 1);
-  transform: translate(-50%, -50%)
-    translateX(calc(var(--x) * var(--f)))
-    translateY(calc((1 - var(--sc)) * var(--cw) * 0.62 * var(--f)))
-    scale(calc(0.8 + (var(--sc) - 0.8) * var(--f)));
+  min-width: 0;
+  clip-path: inset(100% 0 0 0 round 14px);
+  transform: translateY(60px) scale(0.96);
+  transition: clip-path 1.1s var(--ease), transform 1.1s var(--ease);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+.collage.is-in .cp {
+  clip-path: inset(0 0 0 0 round 14px);
+  transform: none;
 }
 
 .cp .art {
   width: 100%;
-  height: 100%;
-  border-radius: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  outline: 1.5px solid var(--ink);
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22);
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  transition: transform 0.6s var(--ease);
 }
 
-.cp--main {
-  --m: clamp(0, calc((var(--q, 0) - 0.04) * 3), 1);
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(calc(var(--s0) + (1 - var(--s0)) * var(--m)));
+.cp:hover .art {
+  transform: scale(1.03);
 }
 
 .work__caption {
@@ -2096,8 +2080,9 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding-block: 14px 26px;
-  opacity: clamp(0, calc((var(--q, 0) - 0.5) * 5), 1);
+  max-width: min(1080px, calc((100svh - 160px) * 1.2));
+  margin-inline: auto;
+  padding-block: 26px 0;
 }
 
 .work__caption b {
@@ -3889,23 +3874,13 @@ html[lang="ar"] .wm {
     justify-self: start;
     margin-top: 14px;
   }
-  .work__track {
-    height: 200vh;
-  }
-  /* phones: one big poster first, then it shrinks so all five fit */
-  .work__pin {
-    justify-content: center;
-  }
   .collage {
-    --cw: 38vw;
-    --sp0: 0.36;
-    --sp1: 0.03;
-    --s0: 2.05;
-    flex: none;
-    height: calc(78vw * 1.25 + 20px);
+    gap: 8px;
   }
+  .cp,
+  .collage.is-in .cp,
   .cp .art {
-    border-radius: 12px;
+    border-radius: 10px;
   }
   .work__caption {
     flex-direction: column;
