@@ -999,24 +999,67 @@ export function initSite(doc: Document = document): () => void {
   doc.querySelectorAll<HTMLElement>("main section, section, footer").forEach((el) => zoneIO.observe(el));
   cleanups.push(() => zoneIO.disconnect());
 
+  /* ---------- video memory: few decoders at once, unload what's far away ---------- */
+  // iPhones kill the tab when too many videos hold decoded frames. So only a
+  // few play at once, and a video well off screen drops its source (the
+  // poster stays) and gets it back when it comes near again.
+  const MAX_PLAYING = win.matchMedia("(max-width: 900px), (pointer: coarse)").matches ? 2 : 4;
+  const playing: HTMLVideoElement[] = [];
+  const play = (vid: HTMLVideoElement) => {
+    if (reduced || doc.hidden) return;
+    const src = vid.dataset.src;
+    if (src && !vid.getAttribute("src")) {
+      vid.src = src;
+      vid.load();
+    }
+    const at = playing.indexOf(vid);
+    if (at >= 0) playing.splice(at, 1);
+    playing.push(vid);
+    while (playing.length > MAX_PLAYING) playing.shift()!.pause();
+    vid.play().catch(() => {});
+  };
+  const stop = (vid: HTMLVideoElement) => {
+    vid.pause();
+    const at = playing.indexOf(vid);
+    if (at >= 0) playing.splice(at, 1);
+  };
+  const unload = (vid: HTMLVideoElement) => {
+    const src = vid.getAttribute("src");
+    if (!src || !vid.poster || vid.readyState === 0) return;
+    stop(vid);
+    vid.dataset.src = src;
+    vid.removeAttribute("src");
+    vid.load();
+  };
+  const farIO = new IntersectionObserver(
+    (entries) => entries.forEach((e) => !e.isIntersecting && unload(e.target as HTMLVideoElement)),
+    { rootMargin: "150% 0px" }
+  );
+  cleanups.push(() => farIO.disconnect());
+
   /* ---------- looping videos: only play while on screen ---------- */
   const autoVids = Array.from(doc.querySelectorAll<HTMLVideoElement>("video[data-autoplay]"));
   if (autoVids.length) {
+    const onScreen = new Set<HTMLVideoElement>();
     const autoIO = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
           const vid = e.target as HTMLVideoElement;
-          if (e.isIntersecting) onScreen.add(vid);
-          else onScreen.delete(vid);
-          if (e.isIntersecting && !reduced && !doc.hidden) vid.play().catch(() => {});
-          else vid.pause();
+          if (e.isIntersecting) {
+            onScreen.add(vid);
+            play(vid);
+          } else {
+            onScreen.delete(vid);
+            stop(vid);
+          }
         }),
-      { threshold: 0.15 }
+      { threshold: 0.25 }
     );
-    const onScreen = new Set<HTMLVideoElement>();
-    autoVids.forEach((vid) => autoIO.observe(vid));
-    const onVis = () =>
-      onScreen.forEach((vid) => (doc.hidden || reduced ? vid.pause() : vid.play().catch(() => {})));
+    autoVids.forEach((vid) => {
+      autoIO.observe(vid);
+      farIO.observe(vid);
+    });
+    const onVis = () => onScreen.forEach((vid) => (doc.hidden || reduced ? stop(vid) : play(vid)));
     doc.addEventListener("visibilitychange", onVis);
     cleanups.push(() => {
       autoIO.disconnect();
@@ -1031,12 +1074,15 @@ export function initSite(doc: Document = document): () => void {
       (entries) =>
         entries.forEach((e) => {
           const vid = e.target as HTMLVideoElement;
-          if (e.isIntersecting && !reduced) vid.play().catch(() => {});
-          else vid.pause();
+          if (e.isIntersecting) play(vid);
+          else stop(vid);
         }),
       { threshold: 0.6 }
     );
-    reelVids.forEach((vid) => playIO.observe(vid));
+    reelVids.forEach((vid) => {
+      playIO.observe(vid);
+      farIO.observe(vid);
+    });
     cleanups.push(() => playIO.disconnect());
     doc.querySelectorAll<HTMLButtonElement>("[data-reel-sound]").forEach((btn) =>
       btn.addEventListener("click", () => {
@@ -1050,7 +1096,7 @@ export function initSite(doc: Document = document): () => void {
         vid.muted = !on;
         if (on) {
           vid.closest(".reel")?.classList.add("reel--sound");
-          vid.play().catch(() => {});
+          play(vid);
         }
       })
     );
