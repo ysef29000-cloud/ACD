@@ -123,6 +123,26 @@ export function initSite(doc: Document = document): () => void {
     cleanups.push(() => rowIO.disconnect());
   }
 
+  /* ---------- work collage: the first poster starts centred and large ---------- */
+  doc.querySelectorAll<HTMLElement>(".collage").forEach((stage) => {
+    const main = stage.querySelector<HTMLElement>(".cp--main");
+    if (!main) return;
+    const place = () => {
+      const w = main.offsetWidth;
+      const h = main.offsetHeight;
+      if (!w || !h) return;
+      const dx = stage.clientWidth / 2 - (main.offsetLeft + w / 2);
+      const dy = stage.clientHeight / 2 - (main.offsetTop + h / 2);
+      const sc = Math.max(1, Math.min((stage.clientHeight * 0.96) / h, (stage.clientWidth * 0.92) / w));
+      main.style.setProperty("--dx", dx.toFixed(1));
+      main.style.setProperty("--dy", dy.toFixed(1));
+      main.style.setProperty("--sc0", sc.toFixed(3));
+    };
+    place();
+    on("resize", place);
+    win.setTimeout(place, 400);
+  });
+
   /* ---------- pinned sections ---------- */
   type Pin = { el: HTMLElement; kind: string; last: number };
   const pins: Pin[] = Array.from(doc.querySelectorAll<HTMLElement>("[data-pin]")).map((el) => ({
@@ -476,7 +496,15 @@ export function initSite(doc: Document = document): () => void {
   doc.querySelectorAll<HTMLCanvasElement>("canvas.matrix").forEach((cv) => {
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const gap = 16;
+    // hand-set letters (9 rows) so ACD reads cleanly at any size
+    const GLYPHS = [
+      [".####.", "##..##", "##..##", "##..##", "######", "##..##", "##..##", "##..##", "##..##"],
+      [".####.", "##..##", "##....", "##....", "##....", "##....", "##....", "##..##", ".####."],
+      ["#####.", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "#####."],
+    ];
+    const WORD_W = 6 * 3 + 2 * 2;
+    const WORD_H = 9;
+    let gap = 16;
     let cols = 0;
     let rows = 0;
     let mask: boolean[] = [];
@@ -490,30 +518,35 @@ export function initSite(doc: Document = document): () => void {
       cv.width = r.width * dpr;
       cv.height = r.height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gap = Math.max(9, Math.min(22, Math.floor(Math.min(r.width / (WORD_W + 4), r.height / (WORD_H + 6)))));
       cols = Math.floor(r.width / gap);
       rows = Math.floor(r.height / gap);
-      const off = doc.createElement("canvas");
-      off.width = cols;
-      off.height = rows;
-      const o = off.getContext("2d")!;
-      o.fillStyle = "#000";
-      o.textAlign = "center";
-      o.textBaseline = "middle";
-      o.font = `900 ${Math.floor(Math.min(rows * 0.62, cols * 0.42))}px Archivo, sans-serif`;
-      o.fillText("ACD", cols / 2, rows / 2 + 1);
-      const data = o.getImageData(0, 0, cols, rows).data;
-      mask = Array.from({ length: cols * rows }, (_, i) => data[i * 4 + 3] > 110);
+      const x0 = Math.floor((cols - WORD_W) / 2);
+      const y0 = Math.floor((rows - WORD_H) / 2);
+      mask = new Array(cols * rows).fill(false);
+      GLYPHS.forEach((g, li) =>
+        g.forEach((line, gy) =>
+          [...line].forEach((ch, gx) => {
+            const x = x0 + li * 8 + gx;
+            const y = y0 + gy;
+            if (ch === "#" && x >= 0 && y >= 0 && x < cols && y < rows) mask[y * cols + x] = true;
+          })
+        )
+      );
       vals = new Array(cols * rows).fill(0);
       targets = new Array(cols * rows).fill(0);
     };
-    let phase = 0;
-    const setPhase = () => {
-      phase = (phase + 1) % 3;
-      targets = mask.map((m) => (phase === 1 ? (m ? 1 : 0) : Math.random() < 0.07 ? 1 : 0));
+    // the word holds for 4s, then scatters briefly and comes back
+    let word = false;
+    const setPhase = (toWord = !word) => {
+      word = toWord;
+      targets = mask.map((m) => (word ? (m ? 1 : 0) : Math.random() < 0.05 ? 1 : 0));
     };
     const draw = () => {
       const r = cv.getBoundingClientRect();
       ctx.clearRect(0, 0, r.width, r.height);
+      const ox = (r.width - cols * gap) / 2;
+      const oy = (r.height - rows * gap) / 2;
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < cols; i++) {
           const k = j * cols + i;
@@ -521,21 +554,28 @@ export function initSite(doc: Document = document): () => void {
           const val = vals[k];
           ctx.fillStyle = val > 0.05 ? `rgba(220, 20, 30, ${0.25 + val * 0.75})` : "rgba(255, 255, 255, 0.16)";
           ctx.beginPath();
-          ctx.arc(i * gap + gap / 2, j * gap + gap / 2, 2 + val * 1.6, 0, 6.2832);
+          ctx.arc(ox + i * gap + gap / 2, oy + j * gap + gap / 2, gap * 0.13 + val * gap * 0.14, 0, 6.2832);
           ctx.fill();
         }
     };
     build();
-    setPhase();
-    on("resize", build);
+    setPhase(true);
+    on("resize", () => {
+      build();
+      setPhase(word);
+    });
     let raf = 0;
-    let last = 0;
+    let last = -1;
     const loop = (time: number) => {
       if (!visible) {
         raf = 0;
+        last = -1;
         return;
       }
-      if (time - last > 2600) {
+      if (last < 0) {
+        last = time;
+        setPhase(true);
+      } else if (time - last > (word ? 4200 : 1500)) {
         last = time;
         setPhase();
       }

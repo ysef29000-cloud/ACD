@@ -170,13 +170,14 @@ function Ring({ count }: { count: number }) {
   );
 }
 
-/* ---------- work collage: one idea, every format ---------- */
-const collage: { name: string; kind: { en: string; ar: string }; media: Project["cover"]; main?: boolean }[] = [
-  { name: "Rivada", kind: { en: "Ad", ar: "إعلان" }, media: { kind: "ad", ratio: "4/5", image: "/work/design/rivada.jpg" } },
-  { name: "MOR Cosmetics", kind: { en: "Post", ar: "منشور" }, media: { kind: "post", ratio: "4/5", image: "/work/design/mor-cosmetics.jpg" } },
-  { name: "EGOIR", kind: { en: "Reel", ar: "ريل" }, media: { kind: "reel", ratio: "9/16", video: "/work/egoir-lookbook.mp4", image: "/work/egoir-lookbook.jpg" }, main: true },
-  { name: "BGT Auto", kind: { en: "Event", ar: "فعالية" }, media: { kind: "photo", ratio: "4/5", image: "/work/bgt-vw-launch.jpg" } },
-  { name: "Super Clean", kind: { en: "Ad", ar: "إعلان" }, media: { kind: "ad", ratio: "4/5", image: "/work/design/super-clean.jpg" } },
+/* ---------- work collage: one campaign (Third Cup), six executions ---------- */
+const collage: { name: string; file: string }[] = [
+  { name: "A Bright Idea", file: "01-bright-idea" },
+  { name: "Morning Reps", file: "02-morning-reps" },
+  { name: "Seven Sharp", file: "03-seven-sharp" },
+  { name: "Time Well Spent", file: "04-time-well-spent" },
+  { name: "Lift Off", file: "06-lift-off" },
+  { name: "Locked In", file: "07-locked-in" },
 ];
 
 /* ---------- story card for one project ---------- */
@@ -492,18 +493,17 @@ export default function Site({ lang }: { lang: Lang }) {
 
         {/* ---------- 04 WORK: one idea, every format ---------- */}
         <section className="work" id="work" data-theme="light">
+          <div className="container work__head">
+            <span className="label"><i>[</i> {t.work.label} <i>]</i></span>
+            <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b><Dock /></h2>
+            <p>{t.work.body}</p>
+          </div>
           <div className="work__track" data-pin>
             <div className="work__pin">
-              <div className="container work__head">
-                <span className="label"><i>[</i> {t.work.label} <i>]</i></span>
-                <h2 className="h2"><span className="thin">{t.work.title}</span> <b>{t.work.titleBold}</b><Dock /></h2>
-                <p>{t.work.body}</p>
-              </div>
               <div className="collage" aria-hidden="true">
                 {collage.map((c, i) => (
-                  <figure key={c.name} className={`cp cp--${c.main ? "main" : i + 1}`}>
-                    <Art name={c.name} media={c.media} tone={0} showRatio={false} />
-                    <figcaption><b>{c.kind[lang]}</b> <span lang="en" dir="ltr">{c.name}</span></figcaption>
+                  <figure key={c.file} className={`cp${i === 0 ? " cp--main" : ""}`} style={v({ "--at": (0.3 + (i - 1) * 0.06).toFixed(2) })}>
+                    <Art name={c.name} media={{ kind: "ad", ratio: "4/5", image: `/work/thirdcup/${c.file}.jpg` }} tone={0} showRatio={false} />
                   </figure>
                 ))}
               </div>
@@ -801,7 +801,7 @@ export default function Site({ lang }: { lang: Lang }) {
             return (
               <span
                 key={c.name}
-                className={`fcl client--s${c.style}`}
+                className={`fcl client--s${c.style}${Math.abs(Math.sin(a)) < 0.45 ? " fcl--side" : ""}`}
                 lang="en"
                 dir="ltr"
                 style={v({ "--x": `${(50 + Math.cos(a) * 40).toFixed(1)}%`, "--y": `${(50 + Math.sin(a) * 38).toFixed(1)}%`, "--z": (i % 3) + 1 })}

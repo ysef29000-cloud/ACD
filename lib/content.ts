@@ -236,7 +236,7 @@ export const dict: Record<Lang, Dict> = {
     work: {
       label: "04 — Work",
       collageTag: "Idea · Content · Every format",
-      collageTitle: "Five brands, one standard",
+      collageTitle: "Third Cup — one idea, six executions",
       title: "One idea.",
       titleBold: "Every format.",
       body: "One concept stretched into reels, posts, stories and ads without losing its meaning.",
@@ -453,7 +453,7 @@ export const dict: Record<Lang, Dict> = {
     work: {
       label: "04 — أعمالنا",
       collageTag: "فكرة · محتوى · كل الصيغ",
-      collageTitle: "خمس علامات، ومعيار واحد",
+      collageTitle: "Third Cup — فكرة واحدة، وستة تنفيذات",
       title: "فكرة واحدة.",
       titleBold: "بكل الصيغ.",
       body: "فكرة واحدة تتحوّل إلى ريلز ومنشورات وستوري وإعلانات، دون أن تفقد معناها.",

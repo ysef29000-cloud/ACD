@@ -2004,22 +2004,8 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
 }
 
 /* ---------- 04 work: one idea, every format ---------- */
-
-.work__track {
-  position: relative;
-  height: 300vh;
-}
-
-.work__pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--nav-h) + 4px);
-}
+/* One poster fills the stage, then shrinks into its place as the other five
+   arrive around it. --q is the pinned scroll progress (0 to 1). */
 
 .work__head {
   display: grid;
@@ -2027,6 +2013,7 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   grid-template-rows: auto auto;
   column-gap: 60px;
   align-items: end;
+  padding-top: clamp(90px, 10vw, 140px);
 }
 
 .work__head .label {
@@ -2045,71 +2032,55 @@ html[dir="rtl"] .srow.is-active .srow__arrow {
   color: var(--ink-2);
 }
 
-.collage {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(14px, 1.6vw, 24px);
-  width: min(1320px, 94vw);
-  margin: 10px auto 0;
+.work__track {
+  position: relative;
+  height: 300vh;
 }
 
-/* side pieces glide in from their side, in order; the reel sits in the middle */
-.cp {
-  --s: clamp(0, calc((var(--q, 0) - var(--at, 0)) * 4), 1);
-  margin: 0;
-  flex: none;
-  height: min(34vh, 21vw);
-  aspect-ratio: 4 / 5;
+.work__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding-top: calc(var(--nav-h) + 10px);
+}
+
+.collage {
+  --ch: calc((100svh - var(--nav-h) - 130px) / 2);
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--ch) * 0.8));
+  grid-auto-rows: var(--ch);
+  gap: clamp(12px, 1.4vw, 20px) clamp(14px, 1.8vw, 28px);
+  justify-content: center;
+  align-content: center;
+}
+
+.cp {
+  --s: clamp(0, calc((var(--q, 0) - var(--at, 0)) * 6), 1);
+  margin: 0;
+  min-width: 0;
   opacity: var(--s);
-  transform: translateX(calc((1 - var(--s)) * var(--fx, 0px)));
-  will-change: transform;
+  transform: translateY(calc((1 - var(--s)) * 46px)) scale(calc(0.9 + var(--s) * 0.1));
 }
 
 .cp .art {
-  flex: 1;
   width: 100%;
-  min-height: 0;
-  border-radius: 14px;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.12);
+  height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.14);
 }
-
-.cp figcaption {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding-top: 10px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.cp figcaption b {
-  color: var(--red);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.cp figcaption span {
-  color: var(--muted);
-}
-
-.cp--1 { --at: 0.22; --fx: -24vw; }
-.cp--2 { --at: 0.14; --fx: -14vw; }
-.cp--4 { --at: 0.14; --fx: 14vw; }
-.cp--5 { --at: 0.22; --fx: 24vw; }
 
 .cp--main {
-  --m: clamp(0, calc(var(--q, 0) * 3.2), 1);
-  height: min(58vh, 40vw);
-  aspect-ratio: 9 / 16;
+  --m: clamp(0, calc((var(--q, 0) - 0.04) * 3), 1);
   z-index: 2;
   opacity: 1;
-  transform: scale(calc(1.18 - var(--m) * 0.18));
+  transform: translate(calc(var(--dx, 0) * (1 - var(--m)) * 1px), calc(var(--dy, 0) * (1 - var(--m)) * 1px))
+    scale(calc(1 + (var(--sc0, 1) - 1) * (1 - var(--m))));
 }
 
 .work__caption {
@@ -3636,8 +3607,8 @@ html[lang="ar"] .brief__done h3 {
 }
 
 .footer__logo {
-  width: clamp(160px, 22vw, 300px);
-  margin: 0 auto 18px;
+  width: clamp(120px, 15vw, 210px);
+  margin: 0 auto 16px;
 }
 
 .footer__center p {
@@ -3901,61 +3872,32 @@ html[lang="ar"] .wm {
     opacity: 1;
   }
 
-  /* work: static collage */
-  .work__track {
-    height: auto;
-  }
-  .work__pin {
-    position: static;
-    height: auto;
-    padding-top: 110px;
-  }
+  /* work: same story on phones, 2 x 3 */
   .work__head {
     grid-template-columns: 1fr;
+    padding-top: 100px;
   }
   .work__head p {
     justify-self: start;
     margin-top: 14px;
   }
+  .work__track {
+    height: 260vh;
+  }
   .collage {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 22px 12px;
-    width: auto;
-    margin: 30px var(--gutter) 0;
-  }
-  .cp,
-  .cp--main {
-    min-width: 0;
-    width: auto;
-    height: auto;
-    aspect-ratio: auto;
-    opacity: 1;
-    transform: none;
-  }
-  .cp .art {
-    flex: none;
-    aspect-ratio: 4 / 5;
-  }
-  /* reel on the left over two rows, two pieces beside it, two below */
-  .cp--main {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
-  .cp--main .art {
-    flex: 1;
-    aspect-ratio: auto;
-  }
-  .cp--2 { grid-column: 2; grid-row: 1; }
-  .cp--4 { grid-column: 2; grid-row: 2; }
-  .cp--1 { grid-column: 1; grid-row: 3; }
-  .cp--5 { grid-column: 2; grid-row: 3; }
-  .cp figcaption {
-    font-size: 12px;
+    --ch: calc((100svh - var(--nav-h) - 200px) / 3);
+    grid-template-columns: repeat(2, calc(var(--ch) * 0.8));
   }
   .work__caption {
-    opacity: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .work__caption b {
+    font-size: 17px;
+  }
+  .work__caption span {
+    font-size: 12px;
   }
 
   .stories__top,
@@ -4059,8 +4001,18 @@ html[lang="ar"] .wm {
   .direct li {
     grid-template-columns: 80px minmax(0, 1fr) auto;
   }
-  .fcl:nth-child(even) {
+  /* phones: names only above and below the logo, never beside it */
+  .fcl--side {
     display: none;
+  }
+  .fcl {
+    font-size: 14px;
+  }
+  .footer__cloud {
+    height: 520px;
+  }
+  .footer__center p {
+    font-size: 13px;
   }
   .clients__track {
     gap: 40px;
