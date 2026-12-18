@@ -94,6 +94,27 @@ export function initSite(doc: Document = document): () => void {
   doc.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => countIO.observe(el));
   cleanups.push(() => countIO.disconnect());
 
+  /* ---------- services on phones: rows light up as they cross the middle ---------- */
+  const srows = Array.from(doc.querySelectorAll<HTMLElement>(".srow"));
+  if (srows.length) {
+    const rowIO = new IntersectionObserver(
+      (entries) => {
+        if (wide.matches) return;
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const i = srows.indexOf(e.target as HTMLElement);
+          srows.forEach((r, j) => {
+            r.classList.toggle("is-active", j === i);
+            r.classList.toggle("is-done", j < i);
+          });
+        });
+      },
+      { rootMargin: "-48% 0px -48% 0px" }
+    );
+    srows.forEach((r) => rowIO.observe(r));
+    cleanups.push(() => rowIO.disconnect());
+  }
+
   /* ---------- pinned sections ---------- */
   type Pin = { el: HTMLElement; kind: string; last: number };
   const pins: Pin[] = Array.from(doc.querySelectorAll<HTMLElement>("[data-pin]")).map((el) => ({
@@ -155,7 +176,8 @@ export function initSite(doc: Document = document): () => void {
     const rows = Array.from(p.el.querySelectorAll<HTMLElement>(".srow"));
     const segs = Array.from(p.el.querySelectorAll<SVGElement>(".ring__seg"));
     const n = rows.length;
-    const i = wide.matches ? Math.min(n - 1, Math.floor(q * n * 1.02)) : -1;
+    if (!wide.matches) return; // phones: rows are lit by their own observer
+    const i = Math.min(n - 1, Math.floor(q * n * 1.02));
     if (i === p.last) return;
     p.last = i;
     p.el.classList.toggle("is-complete", i === n - 1);
@@ -1009,10 +1031,18 @@ export function initSite(doc: Document = document): () => void {
   // iPhones kill the tab when too many videos hold decoded frames. So only a
   // few play at once, and a video well off screen drops its source (the
   // poster stays) and gets it back when it comes near again.
-  const MAX_PLAYING = win.matchMedia("(max-width: 900px), (pointer: coarse)").matches ? 2 : 4;
+  const phone = win.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  const MAX_PLAYING = phone ? 1 : 4;
+  // test switch: ?novideo shows posters only (to tell video memory apart from the rest)
+  const noVideo = /[?&]novideo\b/.test(win.location.search);
+  if (noVideo)
+    doc.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
+      v.removeAttribute("src");
+      v.load();
+    });
   const playing: HTMLVideoElement[] = [];
   const play = (vid: HTMLVideoElement) => {
-    if (reduced || doc.hidden) return;
+    if (reduced || doc.hidden || noVideo) return;
     const src = vid.dataset.src;
     if (src && !vid.getAttribute("src")) {
       vid.src = src;
@@ -1021,7 +1051,11 @@ export function initSite(doc: Document = document): () => void {
     const at = playing.indexOf(vid);
     if (at >= 0) playing.splice(at, 1);
     playing.push(vid);
-    while (playing.length > MAX_PLAYING) playing.shift()!.pause();
+    while (playing.length > MAX_PLAYING) {
+      const old = playing.shift()!;
+      if (phone) unload(old);
+      else old.pause();
+    }
     vid.play().catch(() => {});
   };
   const stop = (vid: HTMLVideoElement) => {
@@ -1031,7 +1065,7 @@ export function initSite(doc: Document = document): () => void {
   };
   const unload = (vid: HTMLVideoElement) => {
     const src = vid.getAttribute("src");
-    if (!src || !vid.poster || vid.readyState === 0) return;
+    if (!src || !vid.poster) return;
     stop(vid);
     vid.dataset.src = src;
     vid.removeAttribute("src");
@@ -1039,7 +1073,7 @@ export function initSite(doc: Document = document): () => void {
   };
   const farIO = new IntersectionObserver(
     (entries) => entries.forEach((e) => !e.isIntersecting && unload(e.target as HTMLVideoElement)),
-    { rootMargin: "150% 0px" }
+    { rootMargin: phone ? "60% 0px" : "150% 0px" }
   );
   cleanups.push(() => farIO.disconnect());
 
@@ -1059,7 +1093,7 @@ export function initSite(doc: Document = document): () => void {
             stop(vid);
           }
         }),
-      { threshold: 0.25 }
+      { threshold: phone ? 0.6 : 0.25 }
     );
     autoVids.forEach((vid) => {
       autoIO.observe(vid);
