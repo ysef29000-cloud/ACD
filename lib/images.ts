@@ -21,7 +21,7 @@ export const slots: Record<SlotId, { ratio: string; label: string }> = {
   "cairo-3": { ratio: "3/4", label: "Creator shooting a reel" },
   "cairo-4": { ratio: "4/3", label: "Keyboard close-up" },
   studio: { ratio: "4/5", label: "Production set" },
-  team: { ratio: "16/10", label: "Real team photo" },
+  team: { ratio: "1968/1248", label: "Real team photo" },
 };
 
 const exts = ["mp4", "webp", "jpg", "jpeg", "png"];

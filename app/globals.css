@@ -3130,7 +3130,18 @@ html[dir="rtl"] .stat {
 
 .team__photo {
   margin-top: clamp(60px, 8vw, 100px);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1968 / 1248;
+  background: #c9c9c9;
+}
+
+.team__photo .slot__media,
+.team__photo .pixel__cv {
+  filter: none;
+  object-fit: cover;
+}
+
+.slot--pixel.team__photo:hover .slot__media {
+  transform: none;
 }
 
 /* ---------- 08 contact + brief ---------- */

@@ -603,6 +603,42 @@ export function initSite(doc: Document = document): () => void {
           const sh = h / s;
           const sx = (iw - sw) / 2;
           const sy = (ih - sh) / 2;
+          // the team photo is already pixel art: it builds up square by square
+          if (box.classList.contains("team__photo")) {
+            const dpr = Math.min(2, win.devicePixelRatio || 1);
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(h * dpr);
+            const cell = Math.max(10, Math.round(cv.width / 90));
+            const cols = Math.ceil(cv.width / cell);
+            const rows = Math.ceil(cv.height / cell);
+            const order: number[] = [];
+            for (let k = 0; k < cols * rows; k++) order.push(k);
+            // rough top-to-bottom sweep with noise, so it reads as forming, not flickering
+            const key = order.map((k) => Math.floor(k / cols) / rows + Math.random() * 0.9);
+            order.sort((a, b) => key[a] - key[b]);
+            const kx = sw / cv.width;
+            const ky = sh / cv.height;
+            const frames = 34;
+            const per = Math.ceil(order.length / frames);
+            let at = 0;
+            const tick = () => {
+              const end = Math.min(order.length, at + per);
+              for (; at < end; at++) {
+                const k = order[at];
+                const x = (k % cols) * cell;
+                const y = Math.floor(k / cols) * cell;
+                ctx.drawImage(img, sx + x * kx, sy + y * ky, cell * kx, cell * ky, x, y, cell, cell);
+              }
+              if (at < order.length) requestAnimationFrame(tick);
+              else
+                win.setTimeout(() => {
+                  box.classList.add("is-sharp");
+                  cv.remove();
+                }, 120);
+            };
+            requestAnimationFrame(tick);
+            return;
+          }
           const blocks = [32, 16, 8, 4];
           let i = 0;
           const step = () => {
